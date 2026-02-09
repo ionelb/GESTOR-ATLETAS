@@ -1,0 +1,3757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functional Training Tracker Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #1e3c72;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 1.5em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: #e0e0e0;
+            color: #333;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn.active {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .athlete-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+            border-left: 5px solid #ff6b35;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .athlete-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .athlete-card.selected {
+            border-left-color: #28a745;
+            background: #f8fff8;
+        }
+
+        .athlete-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .athlete-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .level-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .level-beginner { background: #d4edda; color: #155724; }
+        .level-scaled { background: #fff3cd; color: #856404; }
+        .level-intermediate { background: #cce5ff; color: #004085; }
+        .level-rx { background: #f8d7da; color: #721c24; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .workout-day {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #ff6b35;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .day-title {
+            font-size: 1.4em;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        .focus-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .workout-content {
+            line-height: 1.6;
+        }
+
+        .exercise-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .exercise-item {
+            padding: 10px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #ff6b35;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .exercise-details {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .adaptation-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .adaptation-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .weight-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .weight-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f8f9fa;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            border-left: 3px solid #28a745;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-large {
+            max-width: 900px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        .wod-timer {
+            background: #1e3c72;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-display {
+            font-size: 3em;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .movement-demo {
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .movement-name {
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                justify-content: center;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 2000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .export-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .week-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .week-selector select {
+            width: auto;
+            min-width: 200px;
+        }
+
+        .intensity-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .intensity-low { background: #28a745; }
+        .intensity-medium { background: #ffc107; }
+        .intensity-high { background: #dc3545; }
+
+        .notes-section {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .progress-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .progress-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .progress-label {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .movement-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ff6b35;
+            margin-bottom: 10px;
+        }
+
+        .movement-title {
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 8px;
+        }
+
+        .progression-list {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .progression-item {
+            padding: 3px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .progression-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .timer-mode {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .achievement-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ffd700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .achievement-name {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .achievement-desc {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+
+        .trend-up { color: #28a745; }
+        .trend-down { color: #dc3545; }
+        .trend-stable { color: #6c757d; }
+
+        /* Estilos para Recetas */
+        .recipe-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .recipe-header {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recipe-title {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .recipe-type {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+
+        .recipe-body {
+            padding: 20px;
+        }
+
+        .recipe-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .recipe-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .macro-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+            background: #e9ecef;
+        }
+
+        .macro-protein { background: #ff6b35; }
+        .macro-carbs { background: #ffc107; }
+        .macro-fat { background: #17a2b8; }
+
+        .macro-legend {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .macro-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .macro-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .ingredients-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ingredients-list li:last-child {
+            border-bottom: none;
+        }
+
+        .shopping-list {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .shopping-category {
+            margin-bottom: 20px;
+        }
+
+        .shopping-category h4 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #ff6b35;
+        }
+
+        .shopping-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .shopping-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .shopping-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .shopping-item.checked {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .meal-plan-day {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #28a745;
+        }
+
+        .meal-plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .meals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .meal-slot {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .meal-slot h4 {
+            color: #ff6b35;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+        }
+
+        .calorie-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .program-preview {
+            background: #f0f4f8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .program-day-mini {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .program-day-mini strong {
+            color: #1e3c72;
+        }
+
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #ff6b35;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .print-btn:hover {
+            transform: scale(1.1);
+        }
+
+        @media print {
+            .nav-tabs, .btn, .print-btn, .notification {
+                display: none !important;
+            }
+            
+            .section {
+                display: block !important;
+            }
+            
+            .card {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <span class="logo">💪</span>
+                Functional Training Tracker Pro
+            </h1>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" onclick="showSection('athletes')">
+                    👥 Atletas
+                </button>
+                <button class="tab-btn" onclick="showSection('workouts')">
+                    🏋️ Entrenamientos
+                </button>
+                <button class="tab-btn" onclick="showSection('recipes')">
+                    🥗 Nutrición
+                </button>
+                <button class="tab-btn" onclick="showSection('tracking')">
+                    📊 Seguimiento
+                </button>
+                <button class="tab-btn" onclick="showSection('tools')">
+                    🛠️ Herramientas
+                </button>
+            </nav>
+        </header>
+
+        <!-- Sección de Atletas -->
+        <section id="athletes" class="section active">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <h2>Gestión de Atletas <span id="athleteCount" class="badge badge-warning">0/10</span></h2>
+                    <button class="btn btn-primary" onclick="openModal('addAthleteModal')">
+                        ➕ Nuevo Atleta
+                    </button>
+                </div>
+                
+                <div id="athletesList" class="grid-3">
+                    <!-- Los atletas se cargan aquí dinámicamente -->
+                </div>
+                
+                <div id="emptyAthletes" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">👤</div>
+                    <h3>No hay atletas registrados</h3>
+                    <p>Comienza agregando tu primer atleta para iniciar el seguimiento</p>
+                </div>
+            </div>
+
+            <!-- Detalles del Atleta Seleccionado -->
+            <div id="athleteDetails" class="card" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 id="detailName">Nombre del Atleta</h2>
+                        <span id="detailLevel" class="level-badge">Nivel</span>
+                        <span id="detailBMI" class="badge" style="margin-left: 10px;">IMC: --</span>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openWeightModal()">
+                            ⚖️ Registrar Peso
+                        </button>
+                        <button class="btn btn-warning" onclick="generatePersonalizedPlan()">
+                            📋 Plan Personalizado
+                        </button>
+                        <button class="btn btn-secondary" onclick="editCurrentAthlete()">
+                            ✏️ Editar
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteCurrentAthlete()">
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <h3>📏 Medidas Corporales</h3>
+                        <div class="stats-grid" id="bodyMeasurements">
+                            <!-- Medidas cargadas dinámicamente -->
+                        </div>
+                        
+                        <div class="notes-section" style="margin-top: 20px;">
+                            <strong>📝 Notas:</strong>
+                            <p id="athleteNotes" style="margin-top: 5px;">Sin notas</p>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h3>🎯 Objetivos</h3>
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label>Peso Objetivo (kg)</label>
+                                <input type="number" id="goalWeight" step="0.1" placeholder="Ej: 75" onchange="updateGoal()">
+                            </div>
+                            <div id="goalProgress" style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 6px; display: none;">
+                                <!-- Progreso hacia el objetivo -->
+                            </div>
+                        </div>
+
+                        <!-- Programación según nivel -->
+                        <div class="program-preview" id="athleteProgramPreview" style="display: none;">
+                            <h3>📅 Programación Semanal (Nivel <span id="previewLevel"></span>)</h3>
+                            <div id="previewProgramContent"></div>
+                            <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" onclick="showSection('workouts')">
+                                Ver Programa Completo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>📉 Historial de Peso</h3>
+                        <div class="chart-container">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                        <div id="weightHistory" class="weight-history" style="margin-top: 15px;">
+                            <!-- Historial de peso -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Entrenamientos -->
+        <section id="workouts" class="section">
+            <div class="card">
+                <div class="week-selector">
+                    <h2>Programación Semanal</h2>
+                    <select id="weekSelect" onchange="loadWeekProgram()">
+                        <option value="1">Semana 1 - Base Building</option>
+                        <option value="2">Semana 2 - Strength Focus</option>
+                        <option value="3">Semana 3 - Intensity Peak</option>
+                        <option value="4">Semana 4 - Deload/Active Recovery</option>
+                    </select>
+                    <select id="workoutLevelSelect" onchange="loadWeekProgram()" style="min-width: 150px;">
+                        <option value="all">Todos los niveles</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="scaled">Scaled</option>
+                        <option value="intermediate">Intermedio</option>
+                        <option value="rx">RX</option>
+                    </select>
+                </div>
+
+                <div id="weeklyProgram">
+                    <!-- Programación semanal cargada aquí -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Biblioteca de Movimientos y Progresiones</h3>
+                <div id="movementLibrary" class="grid-2">
+                    <!-- Biblioteca de movimientos -->
+                </div>
+            </div>
+        </section>
+
+        <!-- NUEVA SECCIÓN: RECETAS Y NUTRICIÓN -->
+        <section id="recipes" class="section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <h2>🥗 Planificación Nutricional</h2>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <select id="recipeAthleteSelect" onchange="loadAthleteRecipes()" style="min-width: 200px;">
+                            <option value="">Seleccionar atleta...</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="generateWeeklyMenu()">
+                            🔄 Generar Menú Semanal
+                        </button>
+                        <button class="btn btn-success" onclick="generateShoppingList()">
+                            🛒 Lista de Compras
+                        </button>
+                    </div>
+                </div>
+
+                <div id="nutritionOverview" style="display: none; margin-bottom: 20px; padding: 15px; background: #e8f5e9; border-radius: 8px; border-left: 4px solid #4caf50;">
+                    <h4 style="color: #2e7d32; margin-bottom: 10px;">📊 Requerimientos Calculados para <span id="nutritionAthleteName"></span></h4>
+                    <div class="grid-3" style="margin-top: 10px;">
+                        <div class="stat-item">
+                            <div class="stat-label">Calorías Diarias</div>
+                            <div class="stat-value" id="targetCalories">-- kcal</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Proteínas</div>
+                            <div class="stat-value" id="targetProtein">-- g</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Deficit Calórico</div>
+                            <div class="stat-value" id="caloricDeficit">-- kcal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="weeklyMenu">
+                    <!-- Menú semanal generado aquí -->
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍽️</div>
+                        <h3>Genera un plan nutricional</h3>
+                        <p>Selecciona un atleta y genera un menú semanal personalizado para pérdida de peso</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="shoppingListCard" style="display: none;">
+                <h2>🛒 Lista de Compras Semanal</h2>
+                <div style="margin-bottom: 15px; color: #666; font-size: 0.9em;">
+                    Lista generada automáticamente según el menú semanal y porciones calculadas
+                </div>
+                <div id="shoppingListContent">
+                    <!-- Lista de compras generada aquí -->
+                </div>
+                <button class="btn btn-primary" style="margin-top: 20px;" onclick="printShoppingList()">
+                    🖨️ Imprimir Lista
+                </button>
+            </div>
+
+            <div class="card">
+                <h3>📚 Biblioteca de Recetas</h3>
+                <div class="filter-tabs">
+                    <button class="filter-btn active" onclick="filterRecipes('all')">Todas</button>
+                    <button class="filter-btn" onclick="filterRecipes('breakfast')">Desayunos</button>
+                    <button class="filter-btn" onclick="filterRecipes('lunch')">Almuerzos</button>
+                    <button class="filter-btn" onclick="filterRecipes('dinner')">Cenas</button>
+                    <button class="filter-btn" onclick="filterRecipes('snack')">Snacks</button>
+                </div>
+                <div id="recipeLibrary" class="grid-2">
+                    <!-- Recetas cargadas aquí -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Seguimiento -->
+        <section id="tracking" class="section">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>📊 Comparativa de Atletas</h2>
+                    <div class="chart-container">
+                        <canvas id="athletesComparisonChart"></canvas>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label>Seleccionar métrica:</label>
+                        <select id="metricSelect" onchange="updateComparison()" style="width: auto; margin-top: 5px; min-width: 200px;">
+                            <option value="weight">Peso Actual</option>
+                            <option value="bmi">IMC</option>
+                            <option value="bodyFat">% Grasa Corporal</option>
+                            <option value="progress">Progreso (kg perdidos)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🏆 Logros y Records</h2>
+                    <div id="achievementsList">
+                        <!-- Logros calculados automáticamente -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Resumen de Progreso</h2>
+                <div class="progress-summary" id="progressStats">
+                    <!-- Estadísticas de progreso -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📅 Calendario de Asistencia Sugerido</h2>
+                <div style="overflow-x: auto;">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Atleta</th>
+                                <th>Lunes</th>
+                                <th>Martes</th>
+                                <th>Miércoles</th>
+                                <th>Jueves</th>
+                                <th>Viernes</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTable">
+                            <!-- Tabla de asistencia -->
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                    * Recomendación: Marcar con ✅ los días completados. Meta semanal: 4-5 días.
+                </p>
+            </div>
+        </section>
+
+        <!-- Sección de Herramientas -->
+        <section id="tools" class="section">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>⏱️ Timer WOD</h2>
+                    <div class="wod-timer">
+                        <div class="timer-mode" id="timerMode">MODO: LIBRE</div>
+                        <div class="timer-display" id="timerDisplay">00:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-success" onclick="startTimer()">▶️ Iniciar</button>
+                            <button class="btn btn-danger" onclick="stopTimer()">⏹️ Detener</button>
+                            <button class="btn btn-secondary" onclick="resetTimer()">🔄 Reset</button>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn" style="font-size: 0.9em;" onclick="setTimerMode('amrap', 10)">AMRAP 10'</button>
+                            <button class="btn" style="font-size: 0.9em;" onclick="setTimerMode('amrap', 15)">AMRAP 15'</button>
+                            <button class="btn" style="font-size: 0.9em;" onclick="setTimerMode('amrap', 20)">AMRAP 20'</button>
+                            <button class="btn" style="font-size: 0.9em;" onclick="setTimerMode('fortime')">For Time</button>
+                            <button class="btn" style="font-size: 0.9em;" onclick="setTimerMode('emom')">EMOM</button>
+                            <button class="btn" style="font-size: 0.9em;" onclick="setTimerMode('tabata')">Tabata</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🧮 Calculadora de Pesos (1RM)</h2>
+                    <div class="form-group">
+                        <label>Peso levantado:</label>
+                        <input type="number" id="calcWeight" placeholder="Ej: 80" style="margin-bottom: 10px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Repeticiones realizadas:</label>
+                        <input type="number" id="calcReps" placeholder="Ej: 5" max="12" style="margin-bottom: 10px;">
+                    </div>
+                    <button class="btn btn-primary" onclick="calculate1RM()" style="width: 100%; margin-bottom: 15px;">
+                        Calcular 1RM
+                    </button>
+                    <div id="rmResult" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: none;">
+                        <strong>1RM Estimado: <span id="rmValue" style="color: #ff6b35; font-size: 1.2em;">--</span> kg</strong>
+                    </div>
+                    <div id="percentageTable" style="margin-top: 15px;">
+                        <!-- Tabla de porcentajes calculada -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card export-section">
+                <h2>💾 Gestión de Datos</h2>
+                <p>Exporta o importa todos los datos de atletas, programación y recetas. Los datos se guardan automáticamente en tu navegador.</p>
+                <div class="data-actions">
+                    <button class="btn btn-primary" onclick="exportData()">
+                        📥 Exportar Datos (JSON)
+                    </button>
+                    <button class="btn btn-success" onclick="document.getElementById('importFile').click()">
+                        📤 Importar Datos
+                    </button>
+                    <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(this)">
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        🗑️ Borrar Todo
+                    </button>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 6px; font-size: 0.9em;">
+                    <strong>💡 Tip:</strong> Exporta tus datos regularmente como respaldo. La información se almacena localmente en tu navegador.
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal: Agregar/Editar Atleta -->
+    <div id="addAthleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('addAthleteModal')">&times;</span>
+            <h2 id="modalTitle">Nuevo Atleta</h2>
+            <form id="athleteForm" onsubmit="saveAthlete(event)">
+                <input type="hidden" id="athleteId">
+                
+                <div class="form-group">
+                    <label>Nombre Completo *</label>
+                    <input type="text" id="athleteName" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Edad *</label>
+                        <input type="number" id="athleteAge" min="16" max="80" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sexo *</label>
+                        <select id="athleteGender" required>
+                            <option value="M">Masculino</option>
+                            <option value="F">Femenino</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Altura (cm) *</label>
+                        <input type="number" id="athleteHeight" min="100" max="250" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso Inicial (kg) *</label>
+                        <input type="number" id="athleteWeight" min="30" max="200" step="0.1" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nivel de Entrenamiento *</label>
+                    <select id="athleteLevel" required onchange="previewProgramForLevel()">
+                        <option value="beginner">Beginner (Principiante - 0-3 meses)</option>
+                        <option value="scaled">Scaled (Escalado - 3-12 meses)</option>
+                        <option value="intermediate">Intermedio (1-2 años)</option>
+                        <option value="rx">RX (Avanzado - 2+ años)</option>
+                    </select>
+                </div>
+
+                <div id="levelPreview" style="margin: 15px 0; padding: 15px; background: #f0f4f8; border-radius: 8px; display: none;">
+                    <strong>Vista previa del programa:</strong>
+                    <div id="levelPreviewContent" style="margin-top: 10px; font-size: 0.9em;"></div>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 15px;">Medidas Corporales (Opcional)</h3>
+                
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Cuello (cm)</label>
+                        <input type="number" id="neckMeasure" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Pecho (cm)</label>
+                        <input type="number" id="chestMeasure" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Cintura (cm)</label>
+                        <input type="number" id="waistMeasure" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Cadera (cm)</label>
+                        <input type="number" id="hipsMeasure" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Brazo (cm)</label>
+                        <input type="number" id="armMeasure" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Muslo (cm)</label>
+                        <input type="number" id="thighMeasure" step="0.1">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Notas Adicionales</label>
+                    <textarea id="athleteNotesInput" rows="3" placeholder="Lesiones, limitaciones, objetivos, preferencias alimentarias..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                    💾 Guardar Atleta
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Registrar Peso -->
+    <div id="weightModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('weightModal')">&times;</span>
+            <h2>Registrar Nuevo Peso</h2>
+            <form onsubmit="saveWeight(event)">
+                <div class="form-group">
+                    <label>Peso Actual (kg) *</label>
+                    <input type="number" id="newWeight" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>Fecha *</label>
+                    <input type="date" id="weightDate" required>
+                </div>
+                <div class="form-group">
+                    <label>% Grasa Corporal (Opcional)</label>
+                    <input type="number" id="bodyFatPercent" step="0.1" min="3" max="60">
+                </div>
+                <div class="form-group">
+                    <label>Notas</label>
+                    <textarea id="weightNotes" rows="2" placeholder="Cómo te sentiste, alimentación, calidad de sueño..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    ✅ Registrar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Detalles del Ejercicio -->
+    <div id="exerciseModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-modal" onclick="closeModal('exerciseModal')">&times;</span>
+            <h2 id="exerciseModalTitle">Progresiones del Movimiento</h2>
+            <div id="exerciseModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Plan Personalizado -->
+    <div id="personalizedPlanModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-modal" onclick="closeModal('personalizedPlanModal')">&times;</span>
+            <h2>📋 Plan Personalizado Completo</h2>
+            <div id="personalizedPlanContent"></div>
+            <button class="btn btn-primary" style="margin-top: 20px; width: 100%;" onclick="window.print()">
+                🖨️ Imprimir Plan
+            </button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <button class="print-btn" onclick="window.print()" title="Imprimir página">🖨️</button>
+
+    <script>
+        // ==================== BASE DE DATOS DE EJERCICIOS ====================
+        
+        const EXERCISE_DATABASE = {
+            airSquat: {
+                name: "Air Squat",
+                beginner: "Sentadilla a caja/banco alto (40-50cm) para garantizar profundidad",
+                scaled: "Air Squat con rango completo, enfocado en técnica",
+                intermediate: "Air Squat con tempo 3-2-1 (3s bajada, 2s abajo, 1s subida)",
+                rx: "Air Squat con peso (Back Squat ligero 30-40kg) o Cossack Squat"
+            },
+            pushUp: {
+                name: "Push Up",
+                beginner: "Push Up inclinado en pared o barra elevada",
+                scaled: "Push Up con rodillas apoyadas o negativos lentos",
+                intermediate: "Push Up estándar con pecho al suelo, cadena rígida",
+                rx: "Push Up con deficit (manos elevadas 5-10cm) o clapping push ups"
+            },
+            pullUp: {
+                name: "Pull Up",
+                beginner: "Ring Row (remo en anillas) o Australian Pull Up",
+                scaled: "Banded Pull Up (con banda de resistencia gruesa)",
+                intermediate: "Pull Up estricto sin kipping, mentón sobre barra",
+                rx: "Chest to Bar (pecho a barra) o Butterfly Pull Up"
+            },
+            burpee: {
+                name: "Burpee",
+                beginner: "Burpee sin flexión (solo squat thrust) o Step Back",
+                scaled: "Burpee estándar pero sin pecho completamente al suelo",
+                intermediate: "Burpee estándar con pecho al suelo y salto vertical",
+                rx: "Burpee over bar o Burpee Pull Up (incluye dominada)"
+            },
+            boxJump: {
+                name: "Box Jump",
+                beginner: "Step Up (subida controlada) a caja 12-16 pulgadas",
+                scaled: "Box Jump a 12-16 pulgadas (30-40cm)",
+                intermediate: "Box Jump a 20 pulgadas (50cm) estándar",
+                rx: "Box Jump a 24/30 pulgadas (60/76cm) M/F o con peso"
+            },
+            kettlebellSwing: {
+                name: "Kettlebell Swing",
+                beginner: "Russian Swing (hasta nivel de ojos) con KB 8-12kg",
+                scaled: "American Swing (sobre cabeza) con KB 8-12kg",
+                intermediate: "American Swing con KB 16/12kg (M/F)",
+                rx: "American Swing con KB 24/16kg o doble kettlebell"
+            },
+            wallBall: {
+                name: "Wall Ball",
+                beginner: "Air Squat + Press con balón medicinal 3-4kg",
+                scaled: "Wall Ball 6/4kg a altura 9/8 pies (2.7/2.4m)",
+                intermediate: "Wall Ball 9/6kg a altura 10/9 pies (3/2.7m)",
+                rx: "Wall Ball 9/6kg estándar con volumen mayor (30+ reps)"
+            },
+            deadlift: {
+                name: "Deadlift",
+                beginner: "Kettlebell Deadlift o sumo deadlift con barra ligera",
+                scaled: "Deadlift con barra 30-40kg, enfocado en técnica de cadera",
+                intermediate: "Deadlift 60-80kg o 1.0-1.2x peso corporal",
+                rx: "Deadlift >100kg (M) / >70kg (F) o 1.5x+ peso corporal"
+            },
+            clean: {
+                name: "Clean (Power Clean)",
+                beginner: "Medicine Ball Clean (con balón 4-6kg)",
+                scaled: "Dumbbell Power Clean (con mancuernas 10-15kg)",
+                intermediate: "Barbell Power Clean 30-40kg técnica consistente",
+                rx: "Squat Clean >60kg (M) / >45kg (F) con recepción completa"
+            },
+            snatch: {
+                name: "Snatch",
+                beginner: "Dumbbell Snatch unilateral con mancuerna ligera",
+                scaled: "Power Snatch con PVC o barra de 15-20kg, técnica",
+                intermediate: "Power Snatch 30-40kg desde el suelo",
+                rx: "Squat Snatch >50kg (M) / >35kg (F) con overhead squat"
+            },
+            thruster: {
+                name: "Thruster",
+                beginner: "Dumbbell Thruster con mancuernas 5-8kg",
+                scaled: "Barbell Thruster 20-30kg o front squat + push press",
+                intermediate: "Thruster 40-50kg (M) / 25-35kg (F)",
+                rx: "Thruster >60kg (M) / >45kg (F) o Fran RX (43/30kg)"
+            },
+            doubleUnder: {
+                name: "Double Under",
+                beginner: "Single Under (saltos simples) x3 reps por cada DU",
+                scaled: "Intentos de DU, permitir singles entre intentos",
+                intermediate: "Series de 10-20 DU consecutivos sin parar",
+                rx: "50+ DU unbroken o triple unders"
+            },
+            row: {
+                name: "Row (Remo)",
+                beginner: "Remo suave enfocado en técnica, ritmo >2:30/500m",
+                scaled: "Remo moderado 2:00-2:15/500m, controlado",
+                intermediate: "Remo agresivo <2:00/500m, splits consistentes",
+                rx: "Sprint <1:40/500m, cambios rápidos de ritmo"
+            },
+            run: {
+                name: "Run",
+                beginner: "Walk/Run intervals 1:1 o 200m walk + 200m jog",
+                scaled: "Run 400m continuo a ritmo cómodo (conversacional)",
+                intermediate: "Run 800m a ritmo desafiante <4:00/800m",
+                rx: "Run 1km+ a ritmo rápido <3:30/km o sprints 400m <1:20"
+            },
+            lunge: {
+                name: "Walking Lunge",
+                beginner: "Reverse Lunge estático (sin caminar) apoyando rodilla",
+                scaled: "Walking Lunge con paso corto, controlado",
+                intermediate: "Walking Lunge con paso largo, torso erguido",
+                rx: "Overhead Walking Lunge con mancuerna o placa sobre cabeza"
+            },
+            plank: {
+                name: "Plank",
+                beginner: "Plank en rodillas o con manos elevadas",
+                scaled: "Plank estándar 30-45 segundos",
+                intermediate: "Plank 60+ segundos o plank con elevación de pierna",
+                rx: "Plank con peso sobre espalda o plank dinámico (up-downs)"
+            },
+            sitUp: {
+                name: "Sit Up",
+                beginner: "Crunch o sit up con pies anclados",
+                scaled: "Sit Up estándar AbMat o toalla baja espalda",
+                intermediate: "GHD Sit Up parcial o V-Up",
+                rx: "GHD Sit Up completo o toes to bar"
+            }
+        };
+
+        // ==================== BASE DE DATOS DE RECETAS ====================
+        
+        const RECIPE_DATABASE = [
+            // DESAYUNOS
+            {
+                id: 'breakfast1',
+                name: 'Tazón de Avena Proteica',
+                type: 'breakfast',
+                calories: 350,
+                protein: 25,
+                carbs: 45,
+                fat: 8,
+                prepTime: '10 min',
+                ingredients: [
+                    { name: 'Avena en hojuelas', amount: 50, unit: 'g' },
+                    { name: 'Claras de huevo', amount: 3, unit: 'unidades' },
+                    { name: 'Plátano', amount: 0.5, unit: 'unidad' },
+                    { name: 'Canela', amount: 1, unit: 'cdta' },
+                    { name: 'Proteína en polvo', amount: 20, unit: 'g' }
+                ],
+                instructions: 'Cocinar la avena con agua, añadir claras al final revolviendo rápido. Mezclar con proteína y topping de plátano.',
+                tags: ['vegetariano', 'alto en proteína']
+            },
+            {
+                id: 'breakfast2',
+                name: 'Tortilla de Claras con Espinacas',
+                type: 'breakfast',
+                calories: 280,
+                protein: 30,
+                carbs: 8,
+                fat: 12,
+                prepTime: '15 min',
+                ingredients: [
+                    { name: 'Claras de huevo', amount: 4, unit: 'unidades' },
+                    { name: 'Yema', amount: 1, unit: 'unidad' },
+                    { name: 'Espinacas', amount: 100, unit: 'g' },
+                    { name: 'Champiñones', amount: 50, unit: 'g' },
+                    { name: 'Aceite de oliva', amount: 5, unit: 'ml' }
+                ],
+                instructions: 'Saltear vegetales, añadir claras batidas y cocinar a fuego medio. Plegar y servir.',
+                tags: ['keto', 'bajo en carbohidratos']
+            },
+            {
+                id: 'breakfast3',
+                name: 'Batido Verde Energético',
+                type: 'breakfast',
+                calories: 300,
+                protein: 20,
+                carbs: 35,
+                fat: 10,
+                prepTime: '5 min',
+                ingredients: [
+                    { name: 'Espinacas', amount: 100, unit: 'g' },
+                    { name: 'Plátano congelado', amount: 1, unit: 'unidad' },
+                    { name: 'Proteína vegetal', amount: 25, unit: 'g' },
+                    { name: 'Leche de almendras', amount: 250, unit: 'ml' },
+                    { name: 'Semillas de chía', amount: 10, unit: 'g' }
+                ],
+                instructions: 'Licuar todos los ingredientes hasta obtener consistencia suave. Beber inmediatamente.',
+                tags: ['vegano', 'rápido']
+            },
+            {
+                id: 'breakfast4',
+                name: 'Panqueques de Plátano y Avena',
+                type: 'breakfast',
+                calories: 320,
+                protein: 12,
+                carbs: 55,
+                fat: 6,
+                prepTime: '20 min',
+                ingredients: [
+                    { name: 'Plátano maduro', amount: 1, unit: 'unidad' },
+                    { name: 'Avena', amount: 40, unit: 'g' },
+                    { name: 'Huevo', amount: 2, unit: 'unidades' },
+                    { name: 'Canela', amount: 0.5, unit: 'cdta' },
+                    { name: 'Miel', amount: 10, unit: 'g' }
+                ],
+                instructions: 'Triturar plátano, mezclar con huevos y avena. Cocinar en sartén antiadherente.',
+                tags: ['sin gluten', 'natural']
+            },
+            
+            // ALMUERZOS
+            {
+                id: 'lunch1',
+                name: 'Pechuga de Pollo a la Plancha con Quinoa',
+                type: 'lunch',
+                calories: 450,
+                protein: 45,
+                carbs: 40,
+                fat: 12,
+                prepTime: '25 min',
+                ingredients: [
+                    { name: 'Pechuga de pollo', amount: 150, unit: 'g' },
+                    { name: 'Quinoa cocida', amount: 120, unit: 'g' },
+                    { name: 'Brócoli', amount: 150, unit: 'g' },
+                    { name: 'Pimientos', amount: 100, unit: 'g' },
+                    { name: 'Aceite de oliva', amount: 10, unit: 'ml' },
+                    { name: 'Limón', amount: 0.5, unit: 'unidad' }
+                ],
+                instructions: 'Sazonar pollo, cocinar a la plancha 6-7 min por lado. Acompañar con quinoa y vegetales salteados.',
+                tags: ['alto en proteína', 'balanceado']
+            },
+            {
+                id: 'lunch2',
+                name: 'Ensalada de Atún con Garbanzos',
+                type: 'lunch',
+                calories: 420,
+                protein: 35,
+                carbs: 45,
+                fat: 15,
+                prepTime: '15 min',
+                ingredients: [
+                    { name: 'Atún en agua', amount: 150, unit: 'g' },
+                    { name: 'Garbanzos cocidos', amount: 120, unit: 'g' },
+                    { name: 'Tomate cherry', amount: 150, unit: 'g' },
+                    { name: 'Pepino', amount: 100, unit: 'g' },
+                    { name: 'Cebolla roja', amount: 50, unit: 'g' },
+                    { name: 'Aceite de oliva', amount: 15, unit: 'ml' },
+                    { name: 'Vinagre balsámico', amount: 10, unit: 'ml' }
+                ],
+                instructions: 'Mezclar todos los ingredientes en un bowl grande. Aliñar con aceite y vinagre.',
+                tags: ['rápido', 'sin cocción']
+            },
+            {
+                id: 'lunch3',
+                name: 'Salmón al Horno con Batata',
+                type: 'lunch',
+                calories: 480,
+                protein: 40,
+                carbs: 35,
+                fat: 20,
+                prepTime: '35 min',
+                ingredients: [
+                    { name: 'Filete de salmón', amount: 150, unit: 'g' },
+                    { name: 'Batata mediana', amount: 200, unit: 'g' },
+                    { name: 'Espárragos', amount: 150, unit: 'g' },
+                    { name: 'Limón', amount: 1, unit: 'unidad' },
+                    { name: 'Eneldo fresco', amount: 5, unit: 'g' },
+                    { name: 'Aceite de oliva', amount: 10, unit: 'ml' }
+                ],
+                instructions: 'Hornear salmón 15 min a 200°C. Acompañar con batata asada y espárragos.',
+                tags: ['omega-3', 'antiinflamatorio']
+            },
+            {
+                id: 'lunch4',
+                name: 'Wrap de Pavo y Vegetales',
+                type: 'lunch',
+                calories: 380,
+                protein: 30,
+                carbs: 40,
+                fat: 12,
+                prepTime: '10 min',
+                ingredients: [
+                    { name: 'Tortilla integral', amount: 1, unit: 'unidad' },
+                    { name: 'Pechuga de pavo', amount: 100, unit: 'g' },
+                    { name: 'Lechuga', amount: 50, unit: 'g' },
+                    { name: 'Tomate', amount: 50, unit: 'g' },
+                    { name: 'Aguacate', amount: 0.25, unit: 'unidad' },
+                    { name: 'Mostaza', amount: 10, unit: 'g' }
+                ],
+                instructions: 'Calentar tortilla, añadir ingredientes y enrollar firmemente. Cortar por la mitad.',
+                tags: ['portátil', 'rápido']
+            },
+            
+            // CENAS
+            {
+                id: 'dinner1',
+                name: 'Filete de Ternera con Vegetales',
+                type: 'dinner',
+                calories: 420,
+                protein: 42,
+                carbs: 15,
+                fat: 22,
+                prepTime: '20 min',
+                ingredients: [
+                    { name: 'Filete de ternera magra', amount: 150, unit: 'g' },
+                    { name: 'Brócoli', amount: 200, unit: 'g' },
+                    { name: 'Zanahoria', amount: 100, unit: 'g' },
+                    { name: 'Ajo', amount: 2, unit: 'dientes' },
+                    { name: 'Aceite de oliva', amount: 10, unit: 'ml' },
+                    { name: 'Salsa de soja baja en sodio', amount: 15, unit: 'ml' }
+                ],
+                instructions: 'Saltear ternera 3-4 min por lado. Añadir vegetales y saltear hasta tiernos.',
+                tags: ['bajo en carbohidratos', 'cena']
+            },
+            {
+                id: 'dinner2',
+                name: 'Tofu Salteado con Verduras',
+                type: 'dinner',
+                calories: 320,
+                protein: 22,
+                carbs: 20,
+                fat: 18,
+                prepTime: '20 min',
+                ingredients: [
+                    { name: 'Tofu firme', amount: 200, unit: 'g' },
+                    { name: 'Pimientos mixtos', amount: 150, unit: 'g' },
+                    { name: 'Calabacín', amount: 100, unit: 'g' },
+                    { name: 'Cebolla', amount: 100, unit: 'g' },
+                    { name: 'Salsa de soja', amount: 20, unit: 'ml' },
+                    { name: 'Aceite de sésamo', amount: 10, unit: 'ml' }
+                ],
+                instructions: 'Saltear tofu dorado, añadir vegetales y salsa. Cocinar 5-7 min.',
+                tags: ['vegano', 'vegetariano']
+            },
+            {
+                id: 'dinner3',
+                name: 'Merluza al Vapor con Puré de Coliflor',
+                type: 'dinner',
+                calories: 280,
+                protein: 35,
+                carbs: 12,
+                fat: 10,
+                prepTime: '25 min',
+                ingredients: [
+                    { name: 'Filete de merluza', amount: 200, unit: 'g' },
+                    { name: 'Coliflor', amount: 300, unit: 'g' },
+                    { name: 'Ajo', amount: 2, unit: 'dientes' },
+                    { name: 'Limón', amount: 0.5, unit: 'unidad' },
+                    { name: 'Perejil', amount: 10, unit: 'g' },
+                    { name: 'Aceite de oliva', amount: 10, unit: 'ml' }
+                ],
+                instructions: 'Cocinar pescado al vapor 8-10 min. Hacer puré de coliflor con ajo y aceite.',
+                tags: ['keto', 'bajo en calorías']
+            },
+            {
+                id: 'dinner4',
+                name: 'Fajitas de Pollo con Pimientos',
+                type: 'dinner',
+                calories: 400,
+                protein: 38,
+                carbs: 35,
+                fat: 14,
+                prepTime: '25 min',
+                ingredients: [
+                    { name: 'Pechuga de pollo en tiras', amount: 150, unit: 'g' },
+                    { name: 'Pimientos (mix)', amount: 200, unit: 'g' },
+                    { name: 'Cebolla', amount: 100, unit: 'g' },
+                    { name: 'Tortillas integrales', amount: 2, unit: 'unidades' },
+                    { name: 'Guacamole', amount: 40, unit: 'g' },
+                    { name: 'Comino', amount: 1, unit: 'cdta' }
+                ],
+                instructions: 'Saltear pollo con especias, añadir vegetales. Servir en tortillas calientes.',
+                tags: ['mexicano', 'familiar']
+            },
+            
+            // SNACKS
+            {
+                id: 'snack1',
+                name: 'Yogur Griego con Frutos Rojos',
+                type: 'snack',
+                calories: 180,
+                protein: 18,
+                carbs: 15,
+                fat: 6,
+                prepTime: '3 min',
+                ingredients: [
+                    { name: 'Yogur griego 0%', amount: 150, unit: 'g' },
+                    { name: 'Arándanos', amount: 50, unit: 'g' },
+                    { name: 'Frambuesas', amount: 50, unit: 'g' },
+                    { name: 'Semillas de chía', amount: 5, unit: 'g' }
+                ],
+                instructions: 'Mezclar yogur con frutas y espolvorear semillas.',
+                tags: ['postre', 'probiótico']
+            },
+            {
+                id: 'snack2',
+                name: 'Palitos de Zanahoria con Hummus',
+                type: 'snack',
+                calories: 150,
+                protein: 6,
+                carbs: 18,
+                fat: 7,
+                prepTime: '5 min',
+                ingredients: [
+                    { name: 'Zanahoria', amount: 150, unit: 'g' },
+                    { name: 'Hummus', amount: 60, unit: 'g' },
+                    { name: 'Pimentón', amount: 0.5, unit: 'cdta' }
+                ],
+                instructions: 'Cortar zanahoria en palitos. Servir con hummus espolvoreado con pimentón.',
+                tags: ['vegano', 'crudivegano']
+            },
+            {
+                id: 'snack3',
+                name: 'Puñado de Nueces Mixtas',
+                type: 'snack',
+                calories: 200,
+                protein: 6,
+                carbs: 8,
+                fat: 18,
+                prepTime: '0 min',
+                ingredients: [
+                    { name: 'Almendras', amount: 15, unit: 'g' },
+                    { name: 'Nueces', amount: 15, unit: 'g' },
+                    { name: 'Anacardos', amount: 10, unit: 'g' }
+                ],
+                instructions: 'Consumir crudo, sin sal añadida. Ideal media mañana o tarde.',
+                tags: ['keto', 'rápido']
+            },
+            {
+                id: 'snack4',
+                name: 'Huevo Duro con Aguacate',
+                type: 'snack',
+                calories: 220,
+                protein: 14,
+                carbs: 4,
+                fat: 16,
+                prepTime: '15 min',
+                ingredients: [
+                    { name: 'Huevo', amount: 2, unit: 'unidades' },
+                    { name: 'Aguacate', amount: 0.5, unit: 'unidad' },
+                    { name: 'Sal', amount: 1, unit: 'pizca' },
+                    { name: 'Pimienta', amount: 1, unit: 'pizca' }
+                ],
+                instructions: 'Hervir huevos 10 min. Servir con aguacate en rodajas. Sazonar.',
+                tags: ['keto', 'saciante']
+            }
+        ];
+
+        // ==================== PLANTILLAS SEMANALES ====================
+        
+        const WEEKLY_TEMPLATES = [
+            {
+                week: 1,
+                name: "Base Building",
+                focus: "Técnica y Acondicionamiento Base",
+                description: "Semana enfocada en reforzar movimientos fundamentales y construir base cardiovascular",
+                days: [
+                    {
+                        day: "Lunes",
+                        focus: "Lower Body Strength + Cardio",
+                        duration: "60-75 min",
+                        intensity: "medium",
+                        warmup: "3 rounds: 200m run, 10 air squats, 5 burpees, 10 pasos lunges, 10 shoulder circles",
+                        strength: "Back Squat 5x5 (progresión: 60%, 65%, 70%, 70%, 70%)",
+                        wod: {
+                            name: "Leg Day Intro",
+                            type: "AMRAP",
+                            time: "15 min",
+                            exercises: [
+                                { name: "airSquat", reps: "15" },
+                                { name: "boxJump", reps: "10" },
+                                { name: "lunge", reps: "20 pasos (10 cada pierna)" },
+                                { name: "burpee", reps: "5" }
+                            ]
+                        },
+                        cooldown: "Estiramientos de piernas: couch stretch, pigeon pose, foam rolling (5 min)"
+                    },
+                    {
+                        day: "Martes",
+                        focus: "Push/Pull Upper Body",
+                        duration: "60 min",
+                        intensity: "medium",
+                        warmup: "3 rounds: 10 shoulder circles, 10 push ups (versión fácil), 10 ring rows, 10 dislocaciones con banda",
+                        strength: "Strict Press 4x6 @ 60-65% + Pull Up practice (3 sets max effort)",
+                        wod: {
+                            name: "Push Pull Cindy",
+                            type: "AMRAP",
+                            time: "12 min",
+                            exercises: [
+                                { name: "pushUp", reps: "10" },
+                                { name: "pullUp", reps: "5" },
+                                { name: "wallBall", reps: "10" }
+                            ]
+                        },
+                        cooldown: "Foam rolling upper body: dorsales, pectorales, hombros (5 min)"
+                    },
+                    {
+                        day: "Miércoles",
+                        focus: "Active Recovery / Mobility",
+                        duration: "45-60 min",
+                        intensity: "low",
+                        warmup: "10 min bike o row suave (ritmo conversacional)",
+                        strength: "Core work: 3 rounds de 30s plank, 20 situps, 15 back extensions, 20s side plank c/lado",
+                        wod: {
+                            name: "Recovery Flow",
+                            type: "EMOM",
+                            time: "20 min",
+                            exercises: [
+                                { name: "row", reps: "1 min suave (ritmo cómodo)" },
+                                { name: "airSquat", reps: "10 lentos y controlados" },
+                                { name: "kettlebellSwing", reps: "10 controlados (enfocado en cadera)" }
+                            ]
+                        },
+                        cooldown: "Yoga flow 10 min: sun salutations, downward dog, child's pose"
+                    },
+                    {
+                        day: "Jueves",
+                        focus: "Olympic Lifts Technique",
+                        duration: "75-90 min",
+                        intensity: "high",
+                        warmup: "Burgener Warmup completo + técnica con PVC/barra vacía (15 min)",
+                        strength: "Hang Power Clean 5x3 (peso ligero-moderado, enfocado en técnica) + Push Press 4x5",
+                        wod: {
+                            name: "Grace meets Helen",
+                            type: "For Time",
+                            time: "Cap 12 min",
+                            exercises: [
+                                { name: "clean", reps: "30 reps (peso moderado)" },
+                                { name: "run", reps: "400m" },
+                                { name: "kettlebellSwing", reps: "21" },
+                                { name: "pullUp", reps: "12" }
+                            ]
+                        },
+                        cooldown: "Bandas y movilidad hombros: shoulder distraction, tríceps, lats (5 min)"
+                    },
+                    {
+                        day: "Viernes",
+                        focus: "Mixed Modal / Hero WOD Lite",
+                        duration: "60-75 min",
+                        intensity: "high",
+                        warmup: "Juego dinámico 5 min (juego de reacción o coordinación) + movilidad dinámica",
+                        strength: "Deadlift 3x5 @ 75-80% (pesado pero técnico)",
+                        wod: {
+                            name: "Friday Night Lights",
+                            type: "AMRAP",
+                            time: "18 min",
+                            exercises: [
+                                { name: "wallBall", reps: "20" },
+                                { name: "burpee", reps: "10" },
+                                { name: "doubleUnder", reps: "30 (o 90 singles)" },
+                                { name: "thruster", reps: "10" }
+                            ]
+                        },
+                        cooldown: "Stretching completo 10 min: piernas, espalda, hombros"
+                    }
+                ]
+            },
+            {
+                week: 2,
+                name: "Strength Focus",
+                focus: "Fuerza Máxima y Volumen",
+                description: "Incremento de intensidad en levantamientos básicos y volumen moderado",
+                days: [
+                    {
+                        day: "Lunes",
+                        focus: "Squat Strength",
+                        duration: "75 min",
+                        intensity: "high",
+                        warmup: "Movilidad caderas 5 min (pigeon, couch, ankle mobility) + 400m run",
+                        strength: "Back Squat: 65%x5, 75%x3, 85%x1+ (AMRAP en último set), luego 3x5 @ 70%",
+                        wod: {
+                            name: "Squat Ladder",
+                            type: "EMOM",
+                            time: "12 min",
+                            exercises: [
+                                { name: "airSquat", reps: "Min 1-4: 15 reps" },
+                                { name: "boxJump", reps: "Min 5-8: 10 reps" },
+                                { name: "burpee", reps: "Min 9-12: 5 reps" }
+                            ]
+                        },
+                        cooldown: "Piernas y glúteos: foam rolling, estiramientos estáticos (5 min)"
+                    },
+                    {
+                        day: "Martes",
+                        focus: "Pressing Strength",
+                        duration: "60 min",
+                        intensity: "high",
+                        warmup: "Movilidad hombros + band work (pull aparts, dislocaciones)",
+                        strength: "Bench Press 5x5 @ 70-75% + Dips practice (3 sets max reps)",
+                        wod: {
+                            name: "Upper Body Pump",
+                            type: "3 Rounds",
+                            time: "Cap 15 min",
+                            exercises: [
+                                { name: "pushUp", reps: "20" },
+                                { name: "wallBall", reps: "15" },
+                                { name: "row", reps: "500m (ritmo desafiante)" }
+                            ]
+                        },
+                        cooldown: "Pectorales y dorsales: doorway stretch, child's pose (5 min)"
+                    },
+                    {
+                        day: "Miércoles",
+                        focus: "Active Recovery",
+                        duration: "45 min",
+                        intensity: "low",
+                        warmup: "Row 5 min suave + movilidad articular",
+                        strength: "Turkish Get Up practice: 3 sets de 3 reps c/lado (KB ligero)",
+                        wod: {
+                            name: "Midweek Flow",
+                            type: "AMRAP",
+                            time: "20 min (ritmo conversacional - debe poder hablar)",
+                            exercises: [
+                                { name: "kettlebellSwing", reps: "15" },
+                                { name: "airSquat", reps: "10 (goblet squat si es posible)" },
+                                { name: "plank", reps: "30s" }
+                            ]
+                        },
+                        cooldown: "Movilidad general 5 min"
+                    },
+                    {
+                        day: "Jueves",
+                        focus: "Pulling Power",
+                        duration: "75 min",
+                        intensity: "high",
+                        warmup: "Deadlift setup practice: 5 steps del setup + 5 reps con barra vacía",
+                        strength: "Deadlift 5-3-1 progresión: 75%x5, 85%x3, 95%x1+ (AMRAP) + Pendlay Rows 4x8 @ moderado",
+                        wod: {
+                            name: "Pull City",
+                            type: "For Time",
+                            time: "Cap 15 min",
+                            exercises: [
+                                { name: "pullUp", reps: "50 total (puedes dividir en sets)" },
+                                { name: "kettlebellSwing", reps: "40" },
+                                { name: "boxJump", reps: "30" },
+                                { name: "run", reps: "400m" }
+                            ]
+                        },
+                        cooldown: "Espalda baja e isquios: knees to chest, figure 4, hamstring stretch (5 min)"
+                    },
+                    {
+                        day: "Viernes",
+                        focus: "Benchmark Testing",
+                        duration: "60 min",
+                        intensity: "high",
+                        warmup: "Preparación específica: 3 rounds de movimientos del WOD a baja intensidad",
+                        strength: "Heavy Single: Clean & Jerk (subir hasta 90-95% de 1RM)",
+                        wod: {
+                            name: "FRAN (Scaled)",
+                            type: "For Time",
+                            time: "Cap 10 min",
+                            exercises: [
+                                { name: "thruster", reps: "21-15-9 (peso moderado)" },
+                                { name: "pullUp", reps: "21-15-9 (banda permitida)" }
+                            ]
+                        },
+                        cooldown: "Celebración y stretching completo 10 min"
+                    }
+                ]
+            },
+            {
+                week: 3,
+                name: "Intensity Peak",
+                focus: "Alta Intensidad y Condicionamiento",
+                description: "Semana pico con alta intensidad metabólica y pruebas de resistencia",
+                days: [
+                    {
+                        day: "Lunes",
+                        focus: "Metcon Madness",
+                        duration: "60 min",
+                        intensity: "high",
+                        warmup: "Dinámico 8 min: jumping jacks, high knees, butt kicks, mountain climbers",
+                        strength: "Snatch Technique 15 min (hang power snatch + overhead squat)",
+                        wod: {
+                            name: "Triple Threat",
+                            type: "3 Rounds",
+                            time: "Cap 20 min",
+                            exercises: [
+                                { name: "burpee", reps: "15" },
+                                { name: "kettlebellSwing", reps: "25" },
+                                { name: "doubleUnder", reps: "50 (o 150 singles)" }
+                            ]
+                        },
+                        cooldown: "Respiración y relajación: respiración diafragmática 3 min"
+                    },
+                    {
+                        day: "Martes",
+                        focus: "Gymnastic Skills",
+                        duration: "75 min",
+                        intensity: "medium",
+                        warmup: "Movilidad articular 10 min: muñecas, hombros, caderas",
+                        strength: "Handstand / Walk practice 15 min + Toes to Bar progression (knees to chest)",
+                        wod: {
+                            name: "Bodyweight Blaster",
+                            type: "AMRAP",
+                            time: "15 min",
+                            exercises: [
+                                { name: "pushUp", reps: "15" },
+                                { name: "airSquat", reps: "30" },
+                                { name: "pullUp", reps: "10" },
+                                { name: "lunge", reps: "20 pasos (10 c/pierna)" }
+                            ]
+                        },
+                        cooldown: "Muñecas y hombros: flexión/extensión, rotaciones (5 min)"
+                    },
+                    {
+                        day: "Miércoles",
+                        focus: "Heavy Day",
+                        duration: "75 min",
+                        intensity: "high",
+                        warmup: "Carga progresiva específica para squat",
+                        strength: "Back Squat 1RM test (subir gradualmente hasta máximo) + Front Squat 3x3 @ 80% del 1RM",
+                        wod: {
+                            name: "Heavy Breathing",
+                            type: "EMOM",
+                            time: "12 min",
+                            exercises: [
+                                { name: "thruster", reps: "3 reps pesados (de 70-80%)" },
+                                { name: "burpee", reps: "5 reps (rápidos)" }
+                            ]
+                        },
+                        cooldown: "Recuperación activa: bicicleta suave 5 min + estiramientos"
+                    },
+                    {
+                        day: "Jueves",
+                        focus: "Endurance Challenge",
+                        duration: "90 min",
+                        intensity: "medium",
+                        warmup: "Run técnica: drills de carrera + movilidad dinámica",
+                        strength: "Core endurance circuit",
+                        wod: {
+                            name: "Murph Prep",
+                            type: "For Time",
+                            time: "Cap 45 min",
+                            exercises: [
+                                { name: "run", reps: "1.6km (1 milla)" },
+                                { name: "pullUp", reps: "50 (partitionar en Cindy sets si es necesario)" },
+                                { name: "pushUp", reps: "100" },
+                                { name: "airSquat", reps: "150" },
+                                { name: "run", reps: "1.6km (1 milla)" }
+                            ]
+                        },
+                        cooldown: "Stretching prolongado 15 min: todo el cuerpo"
+                    },
+                    {
+                        day: "Viernes",
+                        focus: "Final Push",
+                        duration: "60 min",
+                        intensity: "high",
+                        warmup: "Preparación mental y física: visualización + movilidad específica",
+                        strength: "Clean & Jerk heavy singles (subir a 90-95% 1RM)",
+                        wod: {
+                            name: "Fight Gone Bad Style",
+                            type: "3 Rounds",
+                            time: "5 min work / 1 min rest entre rounds",
+                            exercises: [
+                                { name: "wallBall", reps: "Max reps en 1 min" },
+                                { name: "deadlift", reps: "Max reps en 1 min (peso moderado)" },
+                                { name: "boxJump", reps: "Max reps en 1 min" },
+                                { name: "pushUp", reps: "Max reps en 1 min" },
+                                { name: "row", reps: "Max calories en 1 min" }
+                            ]
+                        },
+                        cooldown: "Recuperación final semana: respiración y meditación 5 min"
+                    }
+                ]
+            },
+            {
+                week: 4,
+                name: "Deload/Recovery",
+                focus: "Recuperación Activa y Técnica",
+                description: "Semana de descarga para recuperación y trabajo técnico antes de nuevo ciclo",
+                days: [
+                    {
+                        day: "Lunes",
+                        focus: "Technique Work",
+                        duration: "60 min",
+                        intensity: "low",
+                        warmup: "Movilidad general 10 min",
+                        strength: "Técnica olímpica con PVC/barra vacía: Clean & Jerk completo",
+                        wod: {
+                            name: "Light Mover",
+                            type: "AMRAP",
+                            time: "12 min (ritmo suave, 60-70% esfuerzo)",
+                            exercises: [
+                                { name: "airSquat", reps: "10" },
+                                { name: "pushUp", reps: "5" },
+                                { name: "row", reps: "200m" }
+                            ]
+                        },
+                        cooldown: "Movilidad: foco en puntos débiles identificados (10 min)"
+                    },
+                    {
+                        day: "Martes",
+                        focus: "Mobility & Flow",
+                        duration: "45 min",
+                        intensity: "low",
+                        warmup: "Yoga flow 10 min: sun salutations, transiciones",
+                        strength: "Activación muscular: band work, glute bridges, bird dogs",
+                        wod: {
+                            name: "Recovery WOD",
+                            type: "EMOM",
+                            time: "16 min",
+                            exercises: [
+                                { name: "kettlebellSwing", reps: "10 ligero (enfocado en cadera)" },
+                                { name: "airSquat", reps: "5 controlado (tempo 3-2-1)" },
+                                { name: "plank", reps: "20s" }
+                            ]
+                        },
+                        cooldown: "Meditación guiada o respiración 5 min"
+                    },
+                    {
+                        day: "Miércoles",
+                        focus: "Fun Day",
+                        duration: "60 min",
+                        intensity: "medium",
+                        warmup: "Juegos calentamiento: dodgeball o juego de equipo",
+                        strength: "Team work: parejas, 3 rounds de 10 synchro burpees, 20 synchro air squats",
+                        wod: {
+                            name: "Partner WOD",
+                            type: "For Time",
+                            time: "Cap 20 min",
+                            exercises: [
+                                { name: "wallBall", reps: "100 entre los dos (uno trabaja, otro descansa)" },
+                                { name: "run", reps: "800m juntos (ritmo del más lento)" },
+                                { name: "burpee", reps: "50 entre los dos" }
+                            ]
+                        },
+                        cooldown: "Social stretching: charla relajada mientras se estira (10 min)"
+                    },
+                    {
+                        day: "Jueves",
+                        focus: "Skill Practice",
+                        duration: "60 min",
+                        intensity: "low",
+                        warmup: "Movilidad específica según necesidades individuales",
+                        strength: "Práctica de habilidades débiles: double unders, muscle up progression, handstand",
+                        wod: {
+                            name: "Weakness Destroyer",
+                            type: "EMOM",
+                            time: "20 min",
+                            exercises: [
+                                { name: "doubleUnder", reps: "Práctica técnica 40s" },
+                                { name: "snatch", reps: "Técnica con PVC/barra 40s" },
+                                { name: "pullUp", reps: "5 estrictos o práctica de kipping 40s" }
+                            ]
+                        },
+                        cooldown: "Preparación para próxima semana: planificación de metas"
+                    },
+                    {
+                        day: "Viernes",
+                        focus: "Testing / Benchmarks",
+                        duration: "60 min",
+                        intensity: "medium",
+                        warmup: "Preparación específica para retest",
+                        strength: "Intentos de 1RM opcionales (solo si se siente fuerte) o 3x3 @ 70%",
+                        wod: {
+                            name: "Retest Week 1",
+                            type: "For Time",
+                            time: "Cap 15 min",
+                            exercises: [
+                                { name: "thruster", reps: "15 (peso de semana 1)" },
+                                { name: "pullUp", reps: "15" },
+                                { name: "run", reps: "400m" }
+                            ]
+                        },
+                        cooldown: "Evaluación: comparar tiempos con semana 1, celebrar mejoras"
+                    }
+                ]
+            }
+        ];
+
+        // ==================== ESTADO GLOBAL ====================
+        
+        let athletes = JSON.parse(localStorage.getItem('functionalAthletes')) || [];
+        let currentAthleteId = null;
+        let currentLevelFilter = 'all';
+        let currentRecipeFilter = 'all';
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerMode = 'libre';
+        let timerTarget = null;
+        let weightChartInstance = null;
+        let comparisonChartInstance = null;
+        let currentWeeklyMenu = null;
+
+        // ==================== INICIALIZACIÓN ====================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAthletesList();
+            loadWeekProgram();
+            renderMovementLibrary();
+            updateComparison();
+            populateAthleteSelect();
+            renderRecipeLibrary();
+            
+            // Set default date
+            document.getElementById('weightDate').valueAsDate = new Date();
+            
+            // Actualizar contador
+            document.getElementById('athleteCount').textContent = `${athletes.length}/10`;
+        });
+
+        // ==================== NAVEGACIÓN ====================
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionId === 'tracking') {
+                updateComparison();
+                renderProgressStats();
+                renderAchievements();
+                renderAttendanceTable();
+            } else if (sectionId === 'recipes') {
+                populateAthleteSelect();
+            }
+        }
+
+        // ==================== GESTIÓN DE ATLETAS ====================
+        
+        function renderAthletesList() {
+            const container = document.getElementById('athletesList');
+            const emptyState = document.getElementById('emptyAthletes');
+            const countBadge = document.getElementById('athleteCount');
+            
+            countBadge.textContent = `${athletes.length}/10`;
+            
+            if (athletes.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.innerHTML = athletes.map(athlete => {
+                const latestWeight = athlete.weightHistory[athlete.weightHistory.length - 1]?.weight || athlete.initialWeight;
+                const startWeight = athlete.initialWeight;
+                const diff = (latestWeight - startWeight).toFixed(1);
+                const diffClass = diff < 0 ? 'trend-down' : diff > 0 ? 'trend-up' : 'trend-stable';
+                const diffSign = diff > 0 ? '+' : '';
+                const trendIcon = diff < 0 ? '↓' : diff > 0 ? '↑' : '→';
+                
+                // Calcular IMC
+                const heightM = athlete.height / 100;
+                const bmi = (latestWeight / (heightM * heightM)).toFixed(1);
+                
+                return `
+                    <div class="athlete-card ${currentAthleteId === athlete.id ? 'selected' : ''}" onclick="selectAthlete('${athlete.id}')">
+                        <div class="athlete-header">
+                            <div class="athlete-name">${athlete.name}</div>
+                            <span class="level-badge level-${athlete.level}">${athlete.level}</span>
+                        </div>
+                        <div style="color: #666; font-size: 0.9em; margin-bottom: 10px;">
+                            ${athlete.age} años • ${athlete.gender === 'M' ? '♂️' : '♀️'} • IMC: ${bmi}
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-label">Peso Inicial</div>
+                                <div class="stat-value">${startWeight} kg</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Peso Actual</div>
+                                <div class="stat-value">${latestWeight} kg</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Cambio</div>
+                                <div class="stat-value ${diffClass}">${trendIcon} ${diffSign}${diff} kg</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Registros</div>
+                                <div class="stat-value">${athlete.weightHistory.length}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectAthlete(id) {
+            currentAthleteId = id;
+            const athlete = athletes.find(a => a.id === id);
+            
+            if (!athlete) return;
+            
+            document.getElementById('athleteDetails').style.display = 'block';
+            document.getElementById('detailName').textContent = athlete.name;
+            document.getElementById('detailLevel').textContent = athlete.level;
+            document.getElementById('detailLevel').className = `level-badge level-${athlete.level}`;
+            
+            // Calcular y mostrar IMC
+            const latestWeight = athlete.weightHistory[athlete.weightHistory.length - 1]?.weight || athlete.initialWeight;
+            const heightM = athlete.height / 100;
+            const bmi = (latestWeight / (heightM * heightM)).toFixed(1);
+            let bmiCategory = '';
+            if (bmi < 18.5) bmiCategory = 'Bajo peso';
+            else if (bmi < 25) bmiCategory = 'Normal';
+            else if (bmi < 30) bmiCategory = 'Sobrepeso';
+            else bmiCategory = 'Obesidad';
+            
+            document.getElementById('detailBMI').textContent = `IMC: ${bmi} (${bmiCategory})`;
+            
+            document.getElementById('athleteNotes').textContent = athlete.notes || 'Sin notas';
+            
+            // Cargar objetivo si existe
+            if (athlete.goalWeight) {
+                document.getElementById('goalWeight').value = athlete.goalWeight;
+                updateGoalDisplay(athlete, latestWeight);
+            } else {
+                document.getElementById('goalWeight').value = '';
+                document.getElementById('goalProgress').style.display = 'none';
+            }
+            
+            // Mostrar preview del programa según nivel
+            showProgramPreview(athlete);
+            
+            // Render measurements
+            const measurements = [
+                { label: 'Cuello', value: athlete.measurements?.neck },
+                { label: 'Pecho', value: athlete.measurements?.chest },
+                { label: 'Cintura', value: athlete.measurements?.waist },
+                { label: 'Cadera', value: athlete.measurements?.hips },
+                { label: 'Brazo', value: athlete.measurements?.arm },
+                { label: 'Muslo', value: athlete.measurements?.thigh }
+            ];
+            
+            document.getElementById('bodyMeasurements').innerHTML = measurements.map(m => `
+                <div class="stat-item">
+                    <div class="stat-label">${m.label}</div>
+                    <div class="stat-value">${m.value ? m.value + ' cm' : '-'}</div>
+                </div>
+            `).join('');
+            
+            renderWeightChart(athlete);
+            renderAthletesList(); // Update selection highlight
+            
+            // Scroll to details
+            document.getElementById('athleteDetails').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showProgramPreview(athlete) {
+            const previewDiv = document.getElementById('athleteProgramPreview');
+            const levelSpan = document.getElementById('previewLevel');
+            const contentDiv = document.getElementById('previewProgramContent');
+            
+            previewDiv.style.display = 'block';
+            levelSpan.textContent = athlete.level.toUpperCase();
+            
+            // Mostrar resumen de la semana actual según nivel
+            const week = WEEKLY_TEMPLATES[0]; // Semana 1 como ejemplo
+            const daysPreview = week.days.slice(0, 3).map(day => `
+                <div class="program-day-mini">
+                    <div>
+                        <strong>${day.day}</strong><br>
+                        <small>${day.focus}</small>
+                    </div>
+                    <span class="level-badge level-${athlete.level}" style="font-size: 0.7em;">${day.duration}</span>
+                </div>
+            `).join('');
+            
+            contentDiv.innerHTML = daysPreview + '<div style="text-align: center; color: #999; margin-top: 10px;">... y 2 días más</div>';
+        }
+
+        function previewProgramForLevel() {
+            const level = document.getElementById('athleteLevel').value;
+            const previewDiv = document.getElementById('levelPreview');
+            const contentDiv = document.getElementById('levelPreviewContent');
+            
+            previewDiv.style.display = 'block';
+            
+            const levelDescriptions = {
+                beginner: "Enfoque en técnica básica, movimientos asistidos, pesos ligeros, énfasis en movilidad y patrones seguros.",
+                scaled: "Movimientos estándar con adaptaciones moderadas, pesos intermedios, introducción a movimientos olímpicos básicos.",
+                intermediate: "Movimientos completos, pesos desafiantes, volumen moderado-alto, técnicas avanzadas de levantamiento.",
+                rx: "Movimientos complejos, pesos máximos, alta intensidad, habilidades gimnásticas avanzadas, competencia."
+            };
+            
+            contentDiv.innerHTML = `
+                <strong style="color: #ff6b35;">${level.toUpperCase()}:</strong> ${levelDescriptions[level]}
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 6px;">
+                    <strong>Ejemplo de adaptación - Air Squat:</strong><br>
+                    ${EXERCISE_DATABASE.airSquat[level]}
+                </div>
+            `;
+        }
+
+        function updateGoal() {
+            if (!currentAthleteId) return;
+            const athlete = athletes.find(a => a.id === currentAthleteId);
+            const goalWeight = parseFloat(document.getElementById('goalWeight').value);
+            
+            if (goalWeight) {
+                athlete.goalWeight = goalWeight;
+                saveData();
+                const latestWeight = athlete.weightHistory[athlete.weightHistory.length - 1]?.weight || athlete.initialWeight;
+                updateGoalDisplay(athlete, latestWeight);
+                showNotification('Objetivo actualizado');
+            }
+        }
+
+        function updateGoalDisplay(athlete, currentWeight) {
+            const goal = athlete.goalWeight;
+            const initial = athlete.initialWeight;
+            const diff = currentWeight - goal;
+            const totalToLose = initial - goal;
+            const lost = initial - currentWeight;
+            const progress = totalToLose > 0 ? (lost / totalToLose) * 100 : 0;
+            
+            const container = document.getElementById('goalProgress');
+            container.style.display = 'block';
+            container.innerHTML = `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>Progreso hacia ${goal} kg:</span>
+                    <span style="font-weight: bold; color: ${progress >= 100 ? '#28a745' : '#ff6b35'}">${progress.toFixed(1)}%</span>
+                </div>
+                <div style="background: #e9ecef; border-radius: 10px; height: 20px; overflow: hidden;">
+                    <div style="background: ${progress >= 100 ? '#28a745' : '#ff6b35'}; height: 100%; width: ${Math.min(progress, 100)}%; transition: width 0.5s;"></div>
+                </div>
+                <div style="margin-top: 5px; font-size: 0.9em; color: #666;">
+                    ${diff > 0 ? `Faltan ${diff.toFixed(1)} kg` : diff < 0 ? `¡Superado por ${Math.abs(diff).toFixed(1)} kg!` : '¡Objetivo alcanzado! 🎉'}
+                </div>
+            `;
+        }
+
+        function generatePersonalizedPlan() {
+            if (!currentAthleteId) {
+                showNotification('Selecciona un atleta primero', 'error');
+                return;
+            }
+            
+            const athlete = athletes.find(a => a.id === currentAthleteId);
+            const modal = document.getElementById('personalizedPlanModal');
+            const content = document.getElementById('personalizedPlanContent');
+            
+            // Generar plan completo
+            const week = WEEKLY_TEMPLATES[0];
+            
+            let html = `
+                <div style="margin-bottom: 20px; padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                    <h3>${athlete.name} - Nivel: ${athlete.level.toUpperCase()}</h3>
+                    <p>Programa personalizado de 5 días • Semana 1: Base Building</p>
+                </div>
+            `;
+            
+            week.days.forEach(day => {
+                html += `
+                    <div style="margin-bottom: 20px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+                        <div style="background: #1e3c72; color: white; padding: 10px 15px;">
+                            <strong>${day.day}</strong> - ${day.focus}
+                        </div>
+                        <div style="padding: 15px;">
+                            <p><strong>Calentamiento:</strong> ${day.warmup}</p>
+                            <p><strong>Fuerza:</strong> ${day.strength}</p>
+                            <div style="background: #fff3cd; padding: 10px; border-radius: 6px; margin: 10px 0;">
+                                <strong>WOD: ${day.wod.name}</strong> (${day.wod.type} - ${day.wod.time})<br>
+                                <ul style="margin: 5px 0; padding-left: 20px;">
+                                    ${day.wod.exercises.map(ex => {
+                                        const exData = EXERCISE_DATABASE[ex.name];
+                                        return `<li>${exData.name}: ${ex.reps} <em>(${exData[athlete.level]})</em></li>`;
+                                    }).join('')}
+                                </ul>
+                            </div>
+                            <p><strong>Enfriamiento:</strong> ${day.cooldown}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            content.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        function openModal(modalId) {
+            if (modalId === 'addAthleteModal' && athletes.length >= 10) {
+                showNotification('Límite de 10 atletas alcanzado. Elimina uno para agregar otro.', 'error');
+                return;
+            }
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'addAthleteModal') {
+                document.getElementById('athleteForm').reset();
+                document.getElementById('athleteId').value = '';
+                document.getElementById('modalTitle').textContent = 'Nuevo Atleta';
+                document.getElementById('levelPreview').style.display = 'none';
+            }
+        }
+
+        function saveAthlete(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('athleteId').value;
+            const isEditing = !!id;
+            
+            const athleteData = {
+                id: id || Date.now().toString(),
+                name: document.getElementById('athleteName').value,
+                age: parseInt(document.getElementById('athleteAge').value),
+                gender: document.getElementById('athleteGender').value,
+                height: parseInt(document.getElementById('athleteHeight').value),
+                initialWeight: parseFloat(document.getElementById('athleteWeight').value),
+                level: document.getElementById('athleteLevel').value,
+                measurements: {
+                    neck: parseFloat(document.getElementById('neckMeasure').value) || null,
+                    chest: parseFloat(document.getElementById('chestMeasure').value) || null,
+                    waist: parseFloat(document.getElementById('waistMeasure').value) || null,
+                    hips: parseFloat(document.getElementById('hipsMeasure').value) || null,
+                    arm: parseFloat(document.getElementById('armMeasure').value) || null,
+                    thigh: parseFloat(document.getElementById('thighMeasure').value) || null
+                },
+                notes: document.getElementById('athleteNotesInput').value,
+                weightHistory: isEditing ? athletes.find(a => a.id === id).weightHistory : [],
+                goalWeight: isEditing ? athletes.find(a => a.id === id).goalWeight : null,
+                createdAt: isEditing ? athletes.find(a => a.id === id).createdAt : new Date().toISOString()
+            };
+            
+            if (!isEditing) {
+                athleteData.weightHistory = [{
+                    date: new Date().toISOString().split('T')[0],
+                    weight: athleteData.initialWeight,
+                    bodyFat: null,
+                    notes: 'Peso inicial'
+                }];
+            }
+            
+            if (isEditing) {
+                const index = athletes.findIndex(a => a.id === id);
+                athletes[index] = athleteData;
+            } else {
+                athletes.push(athleteData);
+            }
+            
+            saveData();
+            renderAthletesList();
+            closeModal('addAthleteModal');
+            showNotification(isEditing ? 'Atleta actualizado correctamente' : 'Atleta agregado correctamente');
+            
+            if (currentAthleteId === id) {
+                selectAthlete(id);
+            }
+        }
+
+        function editCurrentAthlete() {
+            if (!currentAthleteId) return;
+            const athlete = athletes.find(a => a.id === currentAthleteId);
+            
+            document.getElementById('athleteId').value = athlete.id;
+            document.getElementById('athleteName').value = athlete.name;
+            document.getElementById('athleteAge').value = athlete.age;
+            document.getElementById('athleteGender').value = athlete.gender;
+            document.getElementById('athleteHeight').value = athlete.height;
+            document.getElementById('athleteWeight').value = athlete.initialWeight;
+            document.getElementById('athleteLevel').value = athlete.level;
+            document.getElementById('neckMeasure').value = athlete.measurements?.neck || '';
+            document.getElementById('chestMeasure').value = athlete.measurements?.chest || '';
+            document.getElementById('waistMeasure').value = athlete.measurements?.waist || '';
+            document.getElementById('hipsMeasure').value = athlete.measurements?.hips || '';
+            document.getElementById('armMeasure').value = athlete.measurements?.arm || '';
+            document.getElementById('thighMeasure').value = athlete.measurements?.thigh || '';
+            document.getElementById('athleteNotesInput').value = athlete.notes || '';
+            
+            document.getElementById('modalTitle').textContent = 'Editar Atleta';
+            previewProgramForLevel();
+            openModal('addAthleteModal');
+        }
+
+        function deleteCurrentAthlete() {
+            if (!currentAthleteId) return;
+            if (!confirm('¿Estás seguro de eliminar este atleta? Se perderán todos sus datos permanentemente.')) return;
+            
+            athletes = athletes.filter(a => a.id !== currentAthleteId);
+            saveData();
+            renderAthletesList();
+            document.getElementById('athleteDetails').style.display = 'none';
+            currentAthleteId = null;
+            showNotification('Atleta eliminado');
+        }
+
+        // ==================== SEGUIMIENTO DE PESO ====================
+        
+        function openWeightModal() {
+            if (!currentAthleteId) {
+                showNotification('Selecciona un atleta primero', 'error');
+                return;
+            }
+            document.getElementById('weightModal').classList.add('active');
+        }
+
+        function saveWeight(e) {
+            e.preventDefault();
+            if (!currentAthleteId) return;
+            
+            const athlete = athletes.find(a => a.id === currentAthleteId);
+            const entry = {
+                date: document.getElementById('weightDate').value,
+                weight: parseFloat(document.getElementById('newWeight').value),
+                bodyFat: parseFloat(document.getElementById('bodyFatPercent').value) || null,
+                notes: document.getElementById('weightNotes').value
+            };
+            
+            // Verificar si ya existe entrada para esta fecha
+            const existingIndex = athlete.weightHistory.findIndex(h => h.date === entry.date);
+            if (existingIndex >= 0) {
+                if (confirm('Ya existe un registro para esta fecha. ¿Deseas reemplazarlo?')) {
+                    athlete.weightHistory[existingIndex] = entry;
+                } else {
+                    return;
+                }
+            } else {
+                athlete.weightHistory.push(entry);
+            }
+            
+            athlete.weightHistory.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            saveData();
+            renderWeightChart(athlete);
+            renderAthletesList();
+            
+            // Actualizar visualización de objetivo si existe
+            if (athlete.goalWeight) {
+                updateGoalDisplay(athlete, entry.weight);
+            }
+            
+            closeModal('weightModal');
+            showNotification('Peso registrado correctamente');
+            
+            // Reset form
+            document.getElementById('newWeight').value = '';
+            document.getElementById('bodyFatPercent').value = '';
+            document.getElementById('weightNotes').value = '';
+        }
+
+        function renderWeightChart(athlete) {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            
+            if (weightChartInstance) {
+                weightChartInstance.destroy();
+            }
+            
+            const labels = athlete.weightHistory.map(h => {
+                const date = new Date(h.date);
+                return date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' });
+            });
+            const data = athlete.weightHistory.map(h => h.weight);
+            
+            // Añadir línea de objetivo si existe
+            const datasets = [{
+                label: 'Peso (kg)',
+                data: data,
+                borderColor: '#ff6b35',
+                backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointBackgroundColor: '#ff6b35',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }];
+            
+            if (athlete.goalWeight) {
+                datasets.push({
+                    label: 'Objetivo',
+                    data: Array(data.length).fill(athlete.goalWeight),
+                    borderColor: '#28a745',
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false
+                });
+            }
+            
+            weightChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const idx = context.dataIndex;
+                                    const entry = athlete.weightHistory[idx];
+                                    if (entry.bodyFat) {
+                                        return `% Grasa: ${entry.bodyFat}%`;
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: 'rgba(0,0,0,0.1)' },
+                            title: {
+                                display: true,
+                                text: 'Peso (kg)'
+                            }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+            
+            // Render history list con paginación simple (últimos 10)
+            const recentHistory = athlete.weightHistory.slice(-10).reverse();
+            document.getElementById('weightHistory').innerHTML = recentHistory.map((h, index) => {
+                const prevWeight = index < recentHistory.length - 1 ? recentHistory[index + 1].weight : h.weight;
+                const diff = (h.weight - prevWeight).toFixed(1);
+                const diffClass = diff < 0 ? 'color: #28a745' : diff > 0 ? 'color: #dc3545' : 'color: #666';
+                const diffSign = diff > 0 ? '+' : '';
+                
+                return `
+                    <div class="weight-entry">
+                        <div>
+                            <strong>${h.date}</strong>
+                            ${h.notes ? `<br><small style="color: #666;">${h.notes}</small>` : ''}
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>${h.weight} kg</strong>
+                            ${index > 0 ? `<br><small style="${diffClass}">${diffSign}${diff} kg</small>` : ''}
+                            ${h.bodyFat ? `<br><small style="color: #666;">${h.bodyFat}% grasa</small>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== PROGRAMACIÓN SEMANAL ====================
+        
+        function loadWeekProgram() {
+            const weekNum = parseInt(document.getElementById('weekSelect').value);
+            const levelFilter = document.getElementById('workoutLevelSelect').value;
+            const week = WEEKLY_TEMPLATES.find(w => w.week === weekNum);
+            const container = document.getElementById('weeklyProgram');
+            
+            container.innerHTML = `
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #2196f3;">
+                    <strong>📅 ${week.name}:</strong> ${week.description}
+                </div>
+                ${week.days.map((day, index) => {
+                    const intensityClass = day.intensity === 'high' ? 'intensity-high' : 
+                                         day.intensity === 'medium' ? 'intensity-medium' : 'intensity-low';
+                    
+                    return `
+                        <div class="workout-day" data-intensity="${day.intensity}">
+                            <div class="day-header">
+                                <div>
+                                    <div class="day-title">${day.day} - ${day.focus}</div>
+                                    <div style="color: #666; margin-top: 5px;">
+                                        <span class="${intensityClass} intensity-indicator"></span>
+                                        ${day.duration} • Intensidad: ${day.intensity.toUpperCase()}
+                                    </div>
+                                </div>
+                                <span class="focus-tag">${week.name}</span>
+                            </div>
+                            
+                            <div class="workout-content">
+                                <div style="margin-bottom: 15px;">
+                                    <strong>🔥 Calentamiento:</strong> ${day.warmup}
+                                </div>
+                                
+                                <div style="margin-bottom: 15px;">
+                                    <strong>💪 Fuerza/Técnica:</strong> ${day.strength}
+                                </div>
+                                
+                                <div style="background: #f0f4f8; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                        <strong style="color: #1e3c72; font-size: 1.1em;">🏆 WOD: ${day.wod.name}</strong>
+                                        <span style="background: #ff6b35; color: white; padding: 4px 12px; border-radius: 15px; font-size: 0.9em;">
+                                            ${day.wod.type} • ${day.wod.time}
+                                        </span>
+                                    </div>
+                                    <ul class="exercise-list">
+                                        ${day.wod.exercises.map(ex => {
+                                            const exData = EXERCISE_DATABASE[ex.name];
+                                            return `
+                                                <li class="exercise-item">
+                                                    <div>
+                                                        <div class="exercise-name">${exData ? exData.name : ex.name}</div>
+                                                        <div class="exercise-details">${ex.reps}</div>
+                                                    </div>
+                                                    <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.85em;" 
+                                                            onclick="showExerciseDetails('${ex.name}')">
+                                                        Ver niveles
+                                                    </button>
+                                                </li>
+                                            `;
+                                        }).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div class="adaptation-box">
+                                    <div class="adaptation-title">🎯 Adaptaciones por Nivel:</div>
+                                    <div id="adaptations-${index}"></div>
+                                </div>
+                                
+                                <div style="margin-top: 15px; background: #f8f9fa; padding: 10px; border-radius: 6px;">
+                                    <strong>🧘 Enfriamiento:</strong> ${day.cooldown}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+            
+            renderAdaptations(week, levelFilter);
+        }
+
+        function renderAdaptations(week, levelFilter = 'all') {
+            week.days.forEach((day, index) => {
+                const container = document.getElementById(`adaptations-${index}`);
+                const levels = levelFilter === 'all' ? 
+                    ['beginner', 'scaled', 'intermediate', 'rx'] : 
+                    [levelFilter];
+                
+                const levelNames = {
+                    beginner: 'Beginner',
+                    scaled: 'Scaled',
+                    intermediate: 'Intermedio',
+                    rx: 'RX'
+                };
+                
+                container.innerHTML = levels.map(level => {
+                    const adaptations = day.wod.exercises.map(ex => {
+                        const exData = EXERCISE_DATABASE[ex.name];
+                        if (!exData) return '';
+                        return `<div style="margin: 3px 0;">• <strong>${exData.name}:</strong> <em>${exData[level]}</em></div>`;
+                    }).join('');
+                    
+                    return `
+                        <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 6px; border-left: 3px solid ${getLevelColor(level)};">
+                            <strong style="color: #1e3c72; text-transform: uppercase; font-size: 0.9em;">${levelNames[level]}</strong>
+                            <div style="margin-top: 5px; font-size: 0.95em;">
+                                ${adaptations}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function getLevelColor(level) {
+            const colors = {
+                beginner: '#28a745',
+                scaled: '#ffc107',
+                intermediate: '#17a2b8',
+                rx: '#dc3545'
+            };
+            return colors[level] || '#666';
+        }
+
+        function filterLevel(level) {
+            currentLevelFilter = level;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            loadWeekProgram();
+        }
+
+        function showExerciseDetails(exKey) {
+            const ex = EXERCISE_DATABASE[exKey];
+            if (!ex) return;
+            
+            const content = `
+                <h3 style="color: #1e3c72; margin-bottom: 20px;">${ex.name}</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th style="width: 150px;">Nivel</th>
+                        <th>Adaptación/Ejecución</th>
+                    </tr>
+                    <tr>
+                        <td><span class="level-badge level-beginner">Beginner</span></td>
+                        <td>${ex.beginner}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="level-badge level-scaled">Scaled</span></td>
+                        <td>${ex.scaled}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="level-badge level-intermediate">Intermedio</span></td>
+                        <td>${ex.intermediate}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="level-badge level-rx">RX</span></td>
+                        <td>${ex.rx}</td>
+                    </tr>
+                </table>
+                <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    <strong>💡 Consejo:</strong> Si no puedes realizar la versión RX mantén la intensidad alta con la versión Scaled. 
+                    La técnica siempre prioriza sobre la carga.
+                </div>
+            `;
+            
+            document.getElementById('exerciseModalTitle').textContent = 'Progresiones del Movimiento';
+            document.getElementById('exerciseModalContent').innerHTML = content;
+            openModal('exerciseModal');
+        }
+
+        function renderMovementLibrary() {
+            const container = document.getElementById('movementLibrary');
+            const movements = Object.entries(EXERCISE_DATABASE);
+            
+            container.innerHTML = movements.map(([key, ex]) => `
+                <div class="movement-card">
+                    <div class="movement-title">${ex.name}</div>
+                    <div class="progression-list">
+                        <div class="progression-item"><span class="level-badge level-beginner" style="font-size: 0.7em;">Beg</span> ${ex.beginner.substring(0, 50)}...</div>
+                        <div class="progression-item"><span class="level-badge level-scaled" style="font-size: 0.7em;">Sca</span> ${ex.scaled.substring(0, 50)}...</div>
+                        <div class="progression-item"><span class="level-badge level-intermediate" style="font-size: 0.7em;">Int</span> ${ex.intermediate.substring(0, 50)}...</div>
+                        <div class="progression-item"><span class="level-badge level-rx" style="font-size: 0.7em;">RX</span> ${ex.rx.substring(0, 50)}...</div>
+                    </div>
+                    <button class="btn btn-secondary" style="margin-top: 10px; width: 100%;" onclick="showExerciseDetails('${key}')">
+                        Ver detalles completos
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ==================== SECCIÓN DE RECETAS Y NUTRICIÓN ====================
+        
+        function populateAthleteSelect() {
+            const select = document.getElementById('recipeAthleteSelect');
+            select.innerHTML = '<option value="">Seleccionar atleta...</option>' +
+                athletes.map(a => `<option value="${a.id}">${a.name} (${a.level})</option>`).join('');
+        }
+
+        function loadAthleteRecipes() {
+            const athleteId = document.getElementById('recipeAthleteSelect').value;
+            if (!athleteId) {
+                document.getElementById('nutritionOverview').style.display = 'none';
+                return;
+            }
+            
+            const athlete = athletes.find(a => a.id === athleteId);
+            if (!athlete) return;
+            
+            // Calcular requerimientos
+            const latestWeight = athlete.weightHistory[athlete.weightHistory.length - 1]?.weight || athlete.initialWeight;
+            const bmr = athlete.gender === 'M' 
+                ? 10 * latestWeight + 6.25 * athlete.height - 5 * athlete.age + 5
+                : 10 * latestWeight + 6.25 * athlete.height - 5 * athlete.age - 161;
+            
+            const tdee = bmr * 1.55; // Actividad moderada-alta (5 días entrenamiento)
+            const targetCalories = Math.round(tdee - 500); // Déficit de 500 kcal para pérdida de peso
+            const protein = Math.round(latestWeight * 2); // 2g por kg de peso
+            const fat = Math.round(targetCalories * 0.25 / 9); // 25% de grasas
+            const carbs = Math.round((targetCalories - (protein * 4) - (fat * 9)) / 4);
+            
+            document.getElementById('nutritionAthleteName').textContent = athlete.name;
+            document.getElementById('targetCalories').textContent = `${targetCalories} kcal`;
+            document.getElementById('targetProtein').textContent = `${protein} g`;
+            document.getElementById('caloricDeficit').textContent = `-${Math.round(tdee - targetCalories)} kcal`;
+            
+            document.getElementById('nutritionOverview').style.display = 'block';
+        }
+
+        function generateWeeklyMenu() {
+            const athleteId = document.getElementById('recipeAthleteSelect').value;
+            if (!athleteId) {
+                showNotification('Selecciona un atleta primero', 'error');
+                return;
+            }
+            
+            const athlete = athletes.find(a => a.id === athleteId);
+            const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+            
+            // Filtrar recetas por tipo
+            const breakfasts = RECIPE_DATABASE.filter(r => r.type === 'breakfast');
+            const lunches = RECIPE_DATABASE.filter(r => r.type === 'lunch');
+            const dinners = RECIPE_DATABASE.filter(r => r.type === 'dinner');
+            const snacks = RECIPE_DATABASE.filter(r => r.type === 'snack');
+            
+            // Generar menú aleatorio pero balanceado
+            currentWeeklyMenu = days.map(day => ({
+                day,
+                breakfast: breakfasts[Math.floor(Math.random() * breakfasts.length)],
+                lunch: lunches[Math.floor(Math.random() * lunches.length)],
+                dinner: dinners[Math.floor(Math.random() * dinners.length)],
+                snack: snacks[Math.floor(Math.random() * snacks.length)]
+            }));
+            
+            // Renderizar menú
+            const container = document.getElementById('weeklyMenu');
+            container.innerHTML = currentWeeklyMenu.map((dayMenu, idx) => {
+                const totalCalories = dayMenu.breakfast.calories + dayMenu.lunch.calories + 
+                                    dayMenu.dinner.calories + dayMenu.snack.calories;
+                const totalProtein = dayMenu.breakfast.protein + dayMenu.lunch.protein + 
+                                   dayMenu.dinner.protein + dayMenu.snack.protein;
+                
+                return `
+                    <div class="meal-plan-day">
+                        <div class="meal-plan-header">
+                            <div>
+                                <strong style="color: #1e3c72; font-size: 1.2em;">${dayMenu.day}</strong>
+                                <div style="color: #666; font-size: 0.9em; margin-top: 3px;">
+                                    Total: ${totalCalories} kcal | ${totalProtein}g proteína
+                                </div>
+                            </div>
+                            <span class="calorie-badge">${totalCalories} kcal</span>
+                        </div>
+                        <div class="meals-grid">
+                            <div class="meal-slot">
+                                <h4>🌅 Desayuno</h4>
+                                <div style="font-weight: 600; color: #333;">${dayMenu.breakfast.name}</div>
+                                <div style="font-size: 0.85em; color: #666; margin-top: 3px;">
+                                    ${dayMenu.breakfast.calories} kcal | ${dayMenu.breakfast.prepTime}
+                                </div>
+                            </div>
+                            <div class="meal-slot">
+                                <h4>☀️ Almuerzo</h4>
+                                <div style="font-weight: 600; color: #333;">${dayMenu.lunch.name}</div>
+                                <div style="font-size: 0.85em; color: #666; margin-top: 3px;">
+                                    ${dayMenu.lunch.calories} kcal | ${dayMenu.lunch.prepTime}
+                                </div>
+                            </div>
+                            <div class="meal-slot">
+                                <h4>🌙 Cena</h4>
+                                <div style="font-weight: 600; color: #333;">${dayMenu.dinner.name}</div>
+                                <div style="font-size: 0.85em; color: #666; margin-top: 3px;">
+                                    ${dayMenu.dinner.calories} kcal | ${dayMenu.dinner.prepTime}
+                                </div>
+                            </div>
+                            <div class="meal-slot">
+                                <h4>🥜 Snack</h4>
+                                <div style="font-weight: 600; color: #333;">${dayMenu.snack.name}</div>
+                                <div style="font-size: 0.85em; color: #666; margin-top: 3px;">
+                                    ${dayMenu.snack.calories} kcal | ${dayMenu.snack.prepTime}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Mostrar resumen semanal
+            const weeklyTotals = currentWeeklyMenu.reduce((acc, day) => ({
+                calories: acc.calories + day.breakfast.calories + day.lunch.calories + day.dinner.calories + day.snack.calories,
+                protein: acc.protein + day.breakfast.protein + day.lunch.protein + day.dinner.protein + day.snack.protein
+            }), { calories: 0, protein: 0 });
+            
+            container.innerHTML += `
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 12px; margin-top: 20px; text-align: center;">
+                    <h3 style="color: #2e7d32; margin-bottom: 10px;">📊 Resumen Semanal</h3>
+                    <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                        <div>
+                            <div style="font-size: 2em; font-weight: bold; color: #ff6b35;">${weeklyTotals.calories}</div>
+                            <div style="color: #666;">kcal totales</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2em; font-weight: bold; color: #ff6b35;">${weeklyTotals.protein}</div>
+                            <div style="color: #666;">g proteína total</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2em; font-weight: bold; color: #ff6b35;">${Math.round(weeklyTotals.calories / 7)}</div>
+                            <div style="color: #666;">kcal promedio/día</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showNotification('Menú semanal generado correctamente');
+        }
+
+        function generateShoppingList() {
+            if (!currentWeeklyMenu) {
+                showNotification('Genera un menú semanal primero', 'error');
+                return;
+            }
+            
+            // Agrupar ingredientes
+            const ingredients = {};
+            currentWeeklyMenu.forEach(day => {
+                [day.breakfast, day.lunch, day.dinner, day.snack].forEach(meal => {
+                    meal.ingredients.forEach(ing => {
+                        const key = ing.name;
+                        if (!ingredients[key]) {
+                            ingredients[key] = { ...ing, meals: [] };
+                        }
+                        ingredients[key].amount += ing.amount;
+                        ingredients[key].meals.push(meal.name);
+                    });
+                });
+            });
+            
+            // Categorizar (simplificado)
+            const categories = {
+                'Proteínas': ['Pechuga de pollo', 'Filete de ternera', 'Atún', 'Salmón', 'Filete de merluza', 'Pavo', 'Huevo', 'Claras de huevo', 'Tofu firme', 'Yogur griego 0%'],
+                'Vegetales': ['Brócoli', 'Espinacas', 'Pimientos', 'Pimientos mixtos', 'Calabacín', 'Cebolla', 'Cebolla roja', 'Tomate', 'Tomate cherry', 'Pepino', 'Zanahoria', 'Calabacín', 'Espárragos', 'Champiñones', 'Lechuga', 'Coliflor', 'Ajo', 'Perejil', 'Eneldo fresco'],
+                'Carbohidratos': ['Avena', 'Avena en hojuelas', 'Quinoa cocida', 'Batata mediana', 'Garbanzos cocidos', 'Tortilla integral', 'Tortillas integrales', 'Plátano', 'Plátano maduro', 'Arándanos', 'Frambuesas'],
+                'Grasas saludables': ['Aguacate', 'Almendras', 'Nueces', 'Anacardos', 'Semillas de chía', 'Hummus', 'Guacamole'],
+                'Otros': ['Proteína en polvo', 'Proteína vegetal', 'Leche de almendras', 'Aceite de oliva', 'Aceite de sésamo', 'Vinagre balsámico', 'Salsa de soja', 'Salsa de soja baja en sodio', 'Mostaza', 'Miel', 'Canela', 'Comino', 'Pimentón', 'Sal', 'Pimienta', 'Limón']
+            };
+            
+            const categorized = {};
+            Object.keys(categories).forEach(cat => categorized[cat] = []);
+            
+            Object.values(ingredients).forEach(ing => {
+                let found = false;
+                for (const [cat, items] of Object.entries(categories)) {
+                    if (items.includes(ing.name)) {
+                        categorized[cat].push(ing);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) categorized['Otros'].push(ing);
+            });
+            
+            // Renderizar lista
+            const container = document.getElementById('shoppingListContent');
+            container.innerHTML = Object.entries(categorized)
+                .filter(([_, items]) => items.length > 0)
+                .map(([category, items]) => `
+                    <div class="shopping-category">
+                        <h4>${category}</h4>
+                        <div class="shopping-items">
+                            ${items.map(ing => `
+                                <div class="shopping-item">
+                                    <input type="checkbox" onchange="this.parentElement.classList.toggle('checked')">
+                                    <span>${ing.name}: <strong>${Math.round(ing.amount)} ${ing.unit}</strong></span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            
+            document.getElementById('shoppingListCard').style.display = 'block';
+            document.getElementById('shoppingListCard').scrollIntoView({ behavior: 'smooth' });
+            
+            showNotification('Lista de compras generada');
+        }
+
+        function printShoppingList() {
+            window.print();
+        }
+
+        function renderRecipeLibrary() {
+            const container = document.getElementById('recipeLibrary');
+            const filtered = currentRecipeFilter === 'all' 
+                ? RECIPE_DATABASE 
+                : RECIPE_DATABASE.filter(r => r.type === currentRecipeFilter);
+            
+            container.innerHTML = filtered.map(recipe => `
+                <div class="recipe-card">
+                    <div class="recipe-header">
+                        <div class="recipe-title">${recipe.name}</div>
+                        <span class="recipe-type">${recipe.type}</span>
+                    </div>
+                    <div class="recipe-body">
+                        <div class="recipe-info">
+                            <span>🔥 ${recipe.calories} kcal</span>
+                            <span>⏱️ ${recipe.prepTime}</span>
+                            <span>🥩 ${recipe.protein}g P</span>
+                        </div>
+                        
+                        <div class="macro-bar">
+                            <div class="macro-protein" style="width: ${(recipe.protein * 4 / recipe.calories) * 100}%"></div>
+                            <div class="macro-carbs" style="width: ${(recipe.carbs * 4 / recipe.calories) * 100}%"></div>
+                            <div class="macro-fat" style="width: ${(recipe.fat * 9 / recipe.calories) * 100}%"></div>
+                        </div>
+                        <div class="macro-legend">
+                            <div class="macro-item"><div class="macro-dot macro-protein"></div>Proteína ${recipe.protein}g</div>
+                            <div class="macro-item"><div class="macro-dot macro-carbs"></div>Carbs ${recipe.carbs}g</div>
+                            <div class="macro-item"><div class="macro-dot macro-fat"></div>Grasa ${recipe.fat}g</div>
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <strong>Ingredientes:</strong>
+                            <ul class="ingredients-list">
+                                ${recipe.ingredients.map(ing => `
+                                    <li>
+                                        <span>${ing.name}</span>
+                                        <span style="color: #666;">${ing.amount} ${ing.unit}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size: 0.9em;">
+                            <strong>Preparación:</strong> ${recipe.instructions}
+                        </div>
+                        
+                        <div style="margin-top: 10px;">
+                            ${recipe.tags.map(tag => `<span class="badge badge-success" style="margin-right: 5px;">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterRecipes(type) {
+            currentRecipeFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderRecipeLibrary();
+        }
+
+        // ==================== SEGUIMIENTO Y ESTADÍSTICAS ====================
+        
+        function updateComparison() {
+            const metric = document.getElementById('metricSelect').value;
+            const ctx = document.getElementById('athletesComparisonChart').getContext('2d');
+            
+            if (comparisonChartInstance) {
+                comparisonChartInstance.destroy();
+            }
+            
+            if (athletes.length === 0) {
+                ctx.canvas.parentElement.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><h3>No hay datos para comparar</h3></div>';
+                return;
+            }
+            
+            const labels = athletes.map(a => a.name.split(' ')[0]); // Primer nombre
+            let data, label, color;
+            
+            switch(metric) {
+                case 'weight':
+                    data = athletes.map(a => {
+                        const latest = a.weightHistory[a.weightHistory.length - 1]?.weight || a.initialWeight;
+                        return latest;
+                    });
+                    label = 'Peso Actual (kg)';
+                    color = '#ff6b35';
+                    break;
+                case 'bmi':
+                    data = athletes.map(a => {
+                        const latest = a.weightHistory[a.weightHistory.length - 1]?.weight || a.initialWeight;
+                        const heightM = a.height / 100;
+                        return (latest / (heightM * heightM)).toFixed(1);
+                    });
+                    label = 'IMC';
+                    color = '#17a2b8';
+                    break;
+                case 'bodyFat':
+                    data = athletes.map(a => {
+                        const latest = a.weightHistory[a.weightHistory.length - 1]?.bodyFat;
+                        return latest || 0;
+                    });
+                    label = '% Grasa Corporal';
+                    color = '#28a745';
+                    break;
+                case 'progress':
+                    data = athletes.map(a => {
+                        const latest = a.weightHistory[a.weightHistory.length - 1]?.weight || a.initialWeight;
+                        return (a.initialWeight - latest).toFixed(1);
+                    });
+                    label = 'Peso Perdido (kg)';
+                    color = '#ffc107';
+                    break;
+            }
+            
+            comparisonChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        backgroundColor: color,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: metric === 'progress' ? false : true,
+                            grid: { color: 'rgba(0,0,0,0.1)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderProgressStats() {
+            if (athletes.length === 0) {
+                document.getElementById('progressStats').innerHTML = '<p style="text-align: center; color: #666;">No hay atletas registrados</p>';
+                return;
+            }
+            
+            // Calcular estadísticas generales
+            const totalWeightLost = athletes.reduce((sum, a) => {
+                const latest = a.weightHistory[a.weightHistory.length - 1]?.weight || a.initialWeight;
+                return sum + (a.initialWeight - latest);
+            }, 0);
+            
+            const avgBMI = athletes.reduce((sum, a) => {
+                const latest = a.weightHistory[a.weightHistory.length - 1]?.weight || a.initialWeight;
+                const heightM = a.height / 100;
+                return sum + (latest / (heightM * heightM));
+            }, 0) / athletes.length;
+            
+            const avgRecords = athletes.reduce((sum, a) => sum + a.weightHistory.length, 0) / athletes.length;
+            
+            // Encontrar mayor pérdida
+            let maxLoss = { name: '-', amount: 0 };
+            athletes.forEach(a => {
+                const latest = a.weightHistory[a.weightHistory.length - 1]?.weight || a.initialWeight;
+                const loss = a.initialWeight - latest;
+                if (loss > maxLoss.amount) {
+                    maxLoss = { name: a.name.split(' ')[0], amount: loss };
+                }
+            });
+            
+            document.getElementById('progressStats').innerHTML = `
+                <div class="progress-card">
+                    <div class="progress-label">Peso Total Perdido</div>
+                    <div class="progress-value">${totalWeightLost.toFixed(1)} kg</div>
+                    <div style="font-size: 0.8em; opacity: 0.8;">Entre todos los atletas</div>
+                </div>
+                <div class="progress-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="progress-label">IMC Promedio</div>
+                    <div class="progress-value">${avgBMI.toFixed(1)}</div>
+                    <div style="font-size: 0.8em; opacity: 0.8;">${avgBMI < 25 ? 'Normal' : 'Sobrepeso'}</div>
+                </div>
+                <div class="progress-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="progress-label">Registros/Atleta</div>
+                    <div class="progress-value">${avgRecords.toFixed(1)}</div>
+                    <div style="font-size: 0.8em; opacity: 0.8;">Promedio de pesajes</div>
+                </div>
+                <div class="progress-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="progress-label">Mayor Pérdida</div>
+                    <div class="progress-value">${maxLoss.amount.toFixed(1)} kg</div>
+                    <div style="font-size: 0.8em; opacity: 0.8;">${maxLoss.name}</div>
+                </div>
+            `;
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById('achievementsList');
+            
+            if (athletes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">No hay atletas registrados</p>';
+                return;
+            }
+            
+            const achievements = [];
+            
+            athletes.forEach(athlete => {
+                const latest = athlete.weightHistory[athlete.weightHistory.length - 1]?.weight || athlete.initialWeight;
+                const loss = athlete.initialWeight - latest;
+                
+                if (loss >= 5) {
+                    achievements.push({
+                        athlete: athlete.name,
+                        title: '🏆 Perdedor de 5kg',
+                        desc: `Ha perdido ${loss.toFixed(1)} kg desde el inicio`,
+                        date: athlete.weightHistory[athlete.weightHistory.length - 1].date
+                    });
+                }
+                
+                if (athlete.weightHistory.length >= 10) {
+                    achievements.push({
+                        athlete: athlete.name,
+                        title: '📊 Consistente',
+                        desc: `Ha registrado ${athlete.weightHistory.length} pesajes`,
+                        date: 'Continuo'
+                    });
+                }
+                
+                if (athlete.goalWeight && latest <= athlete.goalWeight) {
+                    achievements.push({
+                        athlete: athlete.name,
+                        title: '🎯 Objetivo Alcanzado',
+                        desc: `Llegó a su meta de ${athlete.goalWeight} kg`,
+                        date: athlete.weightHistory[athlete.weightHistory.length - 1].date
+                    });
+                }
+            });
+            
+            if (achievements.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Aún no hay logros desbloqueados. ¡Sigan trabajando!</p>';
+                return;
+            }
+            
+            container.innerHTML = achievements.map(a => `
+                <div class="achievement-item">
+                    <div>
+                        <div class="achievement-name">${a.title}</div>
+                        <div class="achievement-desc">${a.athlete} - ${a.desc}</div>
+                    </div>
+                    <div style="color: #999; font-size: 0.9em;">${a.date}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderAttendanceTable() {
+            const tbody = document.getElementById('attendanceTable');
+            
+            if (athletes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No hay atletas registrados</td></tr>';
+                return;
+            }
+            
+            const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+            
+            tbody.innerHTML = athletes.map(athlete => `
+                <tr>
+                    <td><strong>${athlete.name}</strong></td>
+                    ${days.map(() => `
+                        <td style="text-align: center;">
+                            <input type="checkbox" style="width: 20px; height: 20px; cursor: pointer;">
+                        </td>
+                    `).join('')}
+                    <td style="text-align: center; font-weight: bold; color: #ff6b35;">0/5</td>
+                </tr>
+            `).join('');
+            
+            // Añadir listeners para contar
+            tbody.querySelectorAll('tr').forEach(row => {
+                const checkboxes = row.querySelectorAll('input[type="checkbox"]');
+                const totalCell = row.cells[6];
+                
+                checkboxes.forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        const checked = row.querySelectorAll('input[type="checkbox"]:checked').length;
+                        totalCell.textContent = `${checked}/5`;
+                        totalCell.style.color = checked >= 4 ? '#28a745' : checked >= 3 ? '#ffc107' : '#ff6b35';
+                    });
+                });
+            });
+        }
+
+        // ==================== HERRAMIENTAS ====================
+        
+        function setTimerMode(mode, minutes = null) {
+            timerMode = mode;
+            timerTarget = minutes ? minutes * 60 : null;
+            timerSeconds = 0;
+            
+            const modeNames = {
+                'amrap': minutes ? `AMRAP ${minutes}` : 'AMRAP',
+                'fortime': 'FOR TIME',
+                'emom': 'EMOM',
+                'tabata': 'TABATA',
+                'libre': 'LIBRE'
+            };
+            
+            document.getElementById('timerMode').textContent = `MODO: ${modeNames[mode]}`;
+            updateTimerDisplay();
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+            
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                updateTimerDisplay();
+                
+                if (timerMode === 'amrap' && timerTarget && timerSeconds >= timerTarget) {
+                    stopTimer();
+                    alert('¡Tiempo! AMRAP completado.');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+        }
+
+        function calculate1RM() {
+            const weight = parseFloat(document.getElementById('calcWeight').value);
+            const reps = parseInt(document.getElementById('calcReps').value);
+            
+            if (!weight || !reps) {
+                showNotification('Ingresa peso y repeticiones', 'error');
+                return;
+            }
+            
+            // Fórmula de Brzycki
+            const oneRM = weight / (1.0278 - 0.0278 * reps);
+            const rounded = Math.round(oneRM);
+            
+            document.getElementById('rmValue').textContent = rounded;
+            document.getElementById('rmResult').style.display = 'block';
+            
+            // Generar tabla de porcentajes
+            const percentages = [95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
+            const tableHTML = `
+                <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+                    <tr style="background: #f8f9fa;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">%</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Peso (kg)</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Uso típico</th>
+                    </tr>
+                    ${percentages.map(p => {
+                        const w = Math.round(rounded * (p/100));
+                        let use = '';
+                        if (p >= 95) use = '1-2 reps, fuerza máxima';
+                        else if (p >= 85) use = '3-5 reps, fuerza';
+                        else if (p >= 75) use = '6-8 reps, hipertrofia';
+                        else use = '10+ reps, resistencia';
+                        
+                        return `
+                            <tr>
+                                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${p}%</td>
+                                <td style="padding: 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">${w}</td>
+                                <td style="padding: 8px; border: 1px solid #ddd; font-size: 0.9em; color: #666;">${use}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </table>
+            `;
+            
+            document.getElementById('percentageTable').innerHTML = tableHTML;
+        }
+
+        // ==================== UTILIDADES ====================
+        
+        function saveData() {
+            localStorage.setItem('functionalAthletes', JSON.stringify(athletes));
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(athletes, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `functional-training-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showNotification('Datos exportados correctamente');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        if (confirm(`¿Importar ${data.length} atletas? Esto reemplazará los datos actuales.`)) {
+                            athletes = data;
+                            saveData();
+                            renderAthletesList();
+                            populateAthleteSelect();
+                            showNotification('Datos importados correctamente');
+                            if (currentAthleteId) {
+                                selectAthlete(currentAthleteId);
+                            }
+                        }
+                    } else {
+                        throw new Error('Formato inválido');
+                    }
+                } catch (err) {
+                    showNotification('Error al importar: archivo inválido', 'error');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function clearAllData() {
+            if (!confirm('¿ESTÁS SEGURO? Esto eliminará TODOS los atletas y datos permanentemente.')) return;
+            if (!confirm('Última confirmación: ¿Realmente quieres borrar todo?')) return;
+            
+            athletes = [];
+            currentAthleteId = null;
+            saveData();
+            renderAthletesList();
+            populateAthleteSelect();
+            document.getElementById('athleteDetails').style.display = 'none';
+            showNotification('Todos los datos han sido eliminados');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.style.background = type === 'error' ? '#dc3545' : '#28a745';
+            notif.style.display = 'block';
+            
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 3000);
+        }
+
+        // Cerrar modales al hacer click fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
